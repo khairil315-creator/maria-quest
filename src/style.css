@@ -220,6 +220,12 @@ body{
   padding:6px 10px; border-radius:6px; cursor:pointer;
 }
 .sound-btn:hover{color:var(--ink); border-color:rgba(239,231,216,.4)}
+.credit{
+  margin:2px 0 0; z-index:1; max-width:min(1060px,94vw); text-align:center;
+  font-size:8.5px; line-height:1.7; letter-spacing:.08em; color:rgba(239,231,216,.3);
+}
+.credit a{color:rgba(239,231,216,.45); text-decoration:none; border-bottom:1px dotted rgba(239,231,216,.25)}
+.credit a:hover{color:var(--ink)}
 
 /* secret mode */
 body.dmg canvas{filter:grayscale(1) sepia(1) hue-rotate(48deg) saturate(1.7) contrast(1.06) brightness(.98)}
