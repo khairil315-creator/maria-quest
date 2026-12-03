@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d18">
+<title>MARIA QUEST — 16-bit birthday</title>
+<meta name="description" content="A tiny 16-bit birthday game for Maria.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MARIA QUEST">
+<meta property="og:description" content="The cake has escaped. Find it. Eat it.">
+<meta property="og:url" content="https://khairil315-creator.github.io/maria-quest/">
+<meta property="og:image" content="https://khairil315-creator.github.io/maria-quest/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MARIA QUEST">
+<meta name="twitter:image" content="https://khairil315-creator.github.io/maria-quest/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23241a33%22/><rect x=%2218%22 y=%2238%22 width=%2264%22 height=%2244%22 fill=%22%23c9c9dd%22/><rect x=%2224%22 y=%2244%22 width=%2252%22 height=%2232%22 fill=%22%235c94fc%22/></svg>">
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<div class="room">
+  <div class="lamp-glow" aria-hidden="true"></div>
+
+  <main class="set">
+    <div class="tv">
+      <div class="tv-body">
+        <div class="tv-screen">
+          <canvas id="game" width="256" height="224" role="img" aria-label="Maria Quest game screen"></canvas>
+          <div class="scanlines" aria-hidden="true"></div>
+          <div class="crt-glare" aria-hidden="true"></div>
+          <div class="crt-vignette" aria-hidden="true"></div>
+        </div>
+        <div class="tv-chin">
+          <span class="brand">K-TRON<span class="brand-sub">COLOUR</span></span>
+          <span class="power-led" id="powerLed" aria-hidden="true"></span>
+          <div class="knobs" aria-hidden="true">
+            <span class="knob"><i></i></span>
+            <span class="knob"><i></i></span>
+          </div>
+          <span class="model">KV-16</span>
+        </div>
+      </div>
+      <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
+      <p class="controls-hint">ARROWS MOVE · Z TALK · X BACK · ENTER START</p>
+    </div>
+
+    <div class="rig">
+      <div class="console" aria-hidden="true">
+        <div class="cart">
+          <div class="cart-label">
+            <span class="cart-title">MARIA QUEST</span>
+            <span class="cart-sub">16-BIT · K-01</span>
+          </div>
+          <div class="cart-ridge"></div>
+        </div>
+        <div class="console-body">
+          <div class="console-top">
+            <span class="switch power"><i></i></span>
+            <span class="switch reset"><i></i></span>
+            <span class="switch-label">POWER</span>
+            <span class="switch-label">RESET</span>
+          </div>
+          <div class="console-ports"><span></span><span></span></div>
+          <span class="console-brand">K-ENTERTAINMENT SYSTEM</span>
+        </div>
+      </div>
+
+      <div class="pad" id="pad">
+        <div class="pad-top">
+          <span class="shoulder">L</span>
+          <span class="shoulder">R</span>
+        </div>
+        <div class="pad-body">
+          <div class="dpad" role="group" aria-label="Directional pad">
+            <button class="dp up" data-btn="up" aria-label="Up"></button>
+            <button class="dp down" data-btn="down" aria-label="Down"></button>
+            <button class="dp left" data-btn="left" aria-label="Left"></button>
+            <button class="dp right" data-btn="right" aria-label="Right"></button>
+            <span class="dp-center"></span>
+          </div>
+          <div class="face">
+            <button class="face-btn x" data-btn="x" aria-label="X">X</button>
+            <button class="face-btn y" data-btn="y" aria-label="Y">Y</button>
+            <button class="face-btn b" data-btn="b" aria-label="B">B</button>
+            <button class="face-btn a" data-btn="a" aria-label="A">A</button>
+          </div>
+          <div class="pad-mid">
+            <button class="pill select" data-btn="select" aria-label="Select">SELECT</button>
+            <button class="pill start" data-btn="start" aria-label="Start">START</button>
+          </div>
+        </div>
+        <span class="pad-brand">K-01 SUPER PAD</span>
+      </div>
+    </div>
+  </main>
+
+  <p class="caption">
+    <span class="dot-live"></span> INSERT CARTRIDGE · PRESS START
+    <button class="sound-btn" id="soundBtn" aria-pressed="true">SOUND: ON</button>
+  </p>
+</div>
+
+<script>
+const ASSET_SRC = __ASSETS__;
+const FONT_DATA = "__FONT__";
+</script>
+<script>
+__JS__
+</script>
+</body>
+</html>

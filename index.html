@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d18">
+<title>MARIA QUEST — 16-bit birthday</title>
+<meta name="description" content="A tiny 16-bit birthday game for Maria.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MARIA QUEST">
+<meta property="og:description" content="The cake has escaped. Find it. Eat it.">
+<meta property="og:url" content="https://khairil315-creator.github.io/maria-quest/">
+<meta property="og:image" content="https://khairil315-creator.github.io/maria-quest/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MARIA QUEST">
+<meta name="twitter:image" content="https://khairil315-creator.github.io/maria-quest/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23241a33%22/><rect x=%2218%22 y=%2238%22 width=%2264%22 height=%2244%22 fill=%22%23c9c9dd%22/><rect x=%2224%22 y=%2244%22 width=%2252%22 height=%2232%22 fill=%22%235c94fc%22/></svg>">
+<style>
+:root{
+  --room:#120d18;
+  --room2:#1c1424;
+  --plastic:#d8d2c4;
+  --plastic-dark:#b5ae9e;
+  --plastic-line:#8f887a;
+  --bezel:#2b2620;
+  --screen:#0b0a10;
+  --ink:#efe7d8;
+  --purple:#6c5f8c;
+  --magenta:#b03060;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; min-height:100%}
+body{
+  background:
+    radial-gradient(900px 600px at 18% -10%, rgba(255,196,120,.16), transparent 60%),
+    radial-gradient(700px 500px at 92% 8%, rgba(120,90,200,.14), transparent 62%),
+    linear-gradient(180deg, #191122 0%, #120d18 55%, #0c0811 100%);
+  color:var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.room{
+  min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:16px; padding:20px 16px 22px; position:relative;
+}
+.lamp-glow{
+  position:fixed; inset:0; pointer-events:none;
+  background:radial-gradient(600px 380px at 22% 4%, rgba(255,214,150,.20), transparent 70%);
+  mix-blend-mode:screen;
+}
+.set{
+  display:grid; grid-template-columns:minmax(0,1fr) 304px;
+  gap:26px; align-items:center; z-index:1; width:min(1060px,94vw);
+}
+
+/* ---------------- television ---------------- */
+.tv{width:100%; perspective:1400px}
+.tv-body{
+  position:relative;
+  background:linear-gradient(180deg,#e2dccd 0%, #cfc8b8 48%, #b6af9f 100%);
+  border-radius:28px 28px 22px 22px;
+  padding:22px 22px 12px;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.65) inset,
+    0 -6px 0 rgba(0,0,0,.14) inset,
+    0 40px 80px rgba(0,0,0,.55),
+    0 10px 24px rgba(0,0,0,.4);
+}
+.tv-screen{
+  position:relative; border-radius:16px; overflow:hidden;
+  background:var(--screen);
+  padding:10px;
+  box-shadow:
+    0 0 0 12px var(--bezel),
+    0 0 0 14px #1c1813,
+    0 12px 30px rgba(0,0,0,.55) inset,
+    0 2px 0 rgba(255,255,255,.08);
+}
+.tv-screen canvas{
+  display:block; width:100%; height:auto; aspect-ratio:256/224;
+  image-rendering:pixelated; image-rendering:crisp-edges;
+  border-radius:4px; background:#000;
+}
+.scanlines{
+  position:absolute; inset:10px; pointer-events:none; border-radius:4px;
+  background:repeating-linear-gradient(180deg, rgba(0,0,0,.20) 0 1px, rgba(0,0,0,0) 1px 3px);
+  opacity:.55; mix-blend-mode:multiply;
+}
+.crt-glare{
+  position:absolute; inset:10px; pointer-events:none; border-radius:4px;
+  background:linear-gradient(122deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 18%, transparent 42%);
+}
+.crt-vignette{
+  position:absolute; inset:10px; pointer-events:none; border-radius:4px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55), inset 0 0 12px rgba(0,0,0,.5);
+}
+.tv-chin{
+  display:flex; align-items:center; gap:12px; padding:12px 6px 4px;
+}
+.brand{
+  font-size:11px; letter-spacing:.24em; color:#4c453b; font-weight:700;
+  display:flex; align-items:baseline; gap:8px;
+}
+.brand-sub{font-size:8px; letter-spacing:.18em; color:#8a8172}
+.power-led{
+  width:7px; height:7px; border-radius:50%; background:#ff4a4a;
+  box-shadow:0 0 8px rgba(255,74,74,.9), 0 0 18px rgba(255,74,74,.4);
+  margin-left:6px;
+}
+.knobs{margin-left:auto; display:flex; gap:10px}
+.knob{
+  width:22px; height:22px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #6a6255, #3a352c);
+  box-shadow:0 1px 2px rgba(0,0,0,.5), 0 0 0 3px rgba(0,0,0,.08);
+  display:grid; place-items:center;
+}
+.knob i{width:2px; height:8px; background:#c9c2b2; border-radius:1px; display:block; transform:rotate(24deg)}
+.model{font-size:8px; letter-spacing:.2em; color:#7d7464}
+.tv-feet{display:flex; justify-content:center; gap:56px; margin-top:-4px}
+.tv-feet span{
+  width:64px; height:10px; background:linear-gradient(#3a352c,#241f1a);
+  border-radius:0 0 8px 8px; box-shadow:0 8px 14px rgba(0,0,0,.5);
+}
+
+/* ---------------- rig ---------------- */
+.controls-hint{
+  margin:12px 0 0; text-align:center; font-size:8px; letter-spacing:.18em;
+  color:rgba(239,231,216,.34);
+}
+@media (max-width:900px){ .controls-hint{display:none} }
+.rig{
+  width:100%; display:flex; flex-direction:column; gap:24px; align-items:stretch;
+}
+
+/* console */
+.console{position:relative; padding-top:34px}
+.cart{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:52%; height:52px; background:linear-gradient(#4a4460,#332e45);
+  border-radius:6px 6px 2px 2px; box-shadow:0 6px 12px rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.08);
+}
+.cart-label{
+  position:absolute; left:8px; right:8px; top:8px; bottom:14px;
+  background:linear-gradient(160deg,#1d2a52,#2b3f78);
+  border-radius:3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.cart-title{font-size:9px; letter-spacing:.16em; color:#ffe9a8}
+.cart-sub{font-size:6px; letter-spacing:.14em; color:#9fb4e8}
+.cart-ridge{position:absolute; bottom:0; left:0; right:0; height:12px; background:repeating-linear-gradient(90deg,#3c3752 0 4px,#2c2840 4px 8px); border-radius:0 0 2px 2px}
+.console-body{
+  background:linear-gradient(180deg,#e0dacb,#c3bcab 70%,#a9a292);
+  border-radius:10px 10px 14px 14px; padding:14px 16px 12px;
+  box-shadow:0 2px 0 rgba(255,255,255,.6) inset, 0 -4px 0 rgba(0,0,0,.15) inset, 0 22px 40px rgba(0,0,0,.45);
+  position:relative;
+}
+.console-top{display:flex; align-items:center; gap:8px}
+.switch{width:34px; height:12px; border-radius:6px; background:#8f887a; display:inline-block; position:relative; box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.switch i{position:absolute; top:1px; left:1px; width:10px; height:10px; border-radius:50%; background:linear-gradient(#f0ead9,#c7c0ae); box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.switch.power i{left:21px; background:linear-gradient(#ff8d6b,#d4452a)}
+.switch.reset i{left:1px; background:linear-gradient(#b9a8ff,#6c5f8c)}
+.switch-label{font-size:6px; letter-spacing:.12em; color:#6d6558; margin-right:8px}
+.console-ports{display:flex; gap:10px; margin-top:12px}
+.console-ports span{width:34px; height:16px; border-radius:3px; background:#3d3830; box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.console-brand{
+  display:block; text-align:right; font-size:6px; letter-spacing:.18em; color:#7a7264; margin-top:8px;
+}
+
+/* controller */
+.pad{
+  background:linear-gradient(180deg,#e3ddd0,#c8c1b1 72%,#b0a999);
+  border-radius:26px 26px 34px 34px;
+  padding:8px 14px 12px;
+  box-shadow:0 2px 0 rgba(255,255,255,.65) inset, 0 -5px 0 rgba(0,0,0,.13) inset, 0 22px 40px rgba(0,0,0,.45);
+  position:relative;
+}
+.pad-top{display:flex; justify-content:space-between; margin:-16px -4px 6px}
+.shoulder{
+  width:74px; height:20px; border-radius:12px 12px 4px 4px;
+  background:linear-gradient(#b9b2a2,#9a9384); color:#5c5549;
+  font-size:8px; letter-spacing:.1em; display:grid; place-items:center;
+  box-shadow:0 2px 4px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.pad-body{display:grid; grid-template-columns:96px 1fr; grid-template-rows:auto auto; gap:4px 10px; align-items:center}
+.dpad{position:relative; width:96px; height:96px; grid-row:span 2}
+.dp{
+  position:absolute; background:linear-gradient(180deg,#3d3947,#26232e);
+  border:0; border-radius:4px; padding:0; cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .06s, filter .1s;
+}
+.dp:active,.dp.on{transform:translateY(1px); filter:brightness(1.4)}
+.dp.up{left:32px; top:0; width:32px; height:34px; border-radius:6px 6px 3px 3px}
+.dp.down{left:32px; bottom:0; width:32px; height:34px; border-radius:3px 3px 6px 6px}
+.dp.left{left:0; top:32px; width:34px; height:32px; border-radius:6px 3px 3px 6px}
+.dp.right{right:0; top:32px; width:34px; height:32px; border-radius:3px 6px 6px 3px}
+.dp-center{position:absolute; left:32px; top:32px; width:32px; height:32px; background:#26232e; border-radius:4px}
+.dp-center::after{content:""; position:absolute; inset:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #4a4555, #2a2733)}
+
+.face{position:relative; height:96px; width:112px; margin-left:auto}
+.face-btn{
+  position:absolute; width:34px; height:34px; border-radius:50%; border:0;
+  font-family:inherit; font-weight:700; font-size:12px; color:#fff8ee; cursor:pointer;
+  display:grid; place-items:center;
+  box-shadow:0 3px 0 rgba(0,0,0,.3), inset 0 2px 4px rgba(255,255,255,.35);
+  transition:transform .06s, filter .1s;
+}
+.face-btn:active,.face-btn.on{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.3), inset 0 2px 6px rgba(0,0,0,.2); filter:brightness(1.15)}
+.face-btn.x{left:39px; top:0; background:linear-gradient(#7ea6ff,#3d68d8)}
+.face-btn.y{left:0; top:31px; background:linear-gradient(#8fe08a,#3f9e4a)}
+.face-btn.b{right:0; top:31px; background:linear-gradient(#ffe08a,#d9a02f); color:#4a3408}
+.face-btn.a{left:39px; top:62px; background:linear-gradient(#ff8f8f,#c23a3a)}
+.pad-mid{display:flex; gap:8px; justify-content:center; grid-column:1 / -1; margin-top:2px}
+.pill{
+  border:0; border-radius:9px; padding:5px 12px; cursor:pointer;
+  background:linear-gradient(#8f887a,#6f685c); color:#efe7d8;
+  font-family:inherit; font-size:7px; letter-spacing:.12em;
+  box-shadow:0 2px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25);
+  transform:rotate(-8deg);
+}
+.pill.start{transform:rotate(-8deg)}
+.pill:active{transform:rotate(-8deg) translateY(1px)}
+.pad-brand{display:block; text-align:center; font-size:6px; letter-spacing:.2em; color:#7a7264; margin-top:8px}
+
+/* caption */
+.caption{
+  display:flex; align-items:center; gap:10px; margin:0; z-index:1;
+  font-size:9px; letter-spacing:.22em; color:rgba(239,231,216,.42);
+}
+.dot-live{width:5px; height:5px; border-radius:50%; background:#ffd479; box-shadow:0 0 8px #ffd479; animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.sound-btn{
+  margin-left:8px; border:1px solid rgba(239,231,216,.2); background:rgba(239,231,216,.04);
+  color:rgba(239,231,216,.65); font-family:inherit; font-size:8px; letter-spacing:.14em;
+  padding:6px 10px; border-radius:6px; cursor:pointer;
+}
+.sound-btn:hover{color:var(--ink); border-color:rgba(239,231,216,.4)}
+
+/* secret mode */
+body.dmg canvas{filter:grayscale(1) sepia(1) hue-rotate(48deg) saturate(1.7) contrast(1.06) brightness(.98)}
+
+/* ---------------- responsive ---------------- */
+@media (max-width:900px){
+  .set{grid-template-columns:1fr; width:min(640px,94vw); gap:18px}
+  .controls-hint{
+  margin:12px 0 0; text-align:center; font-size:8px; letter-spacing:.18em;
+  color:rgba(239,231,216,.34);
+}
+@media (max-width:900px){ .controls-hint{display:none} }
+.rig{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+  .room{gap:12px; padding:16px 12px 20px}
+}
+@media (max-width:700px){
+  .controls-hint{
+  margin:12px 0 0; text-align:center; font-size:8px; letter-spacing:.18em;
+  color:rgba(239,231,216,.34);
+}
+@media (max-width:900px){ .controls-hint{display:none} }
+.rig{display:block}
+  .console{display:none}
+  .tv-body{padding:14px 14px 8px; border-radius:20px}
+  .tv-screen{padding:6px; box-shadow:0 0 0 8px var(--bezel), 0 0 0 9px #1c1813, 0 10px 24px rgba(0,0,0,.55) inset}
+  .scanlines,.crt-glare,.crt-vignette{inset:6px}
+  .tv-chin{padding:8px 4px 2px}
+  .knobs{display:none}
+  .pad{max-width:520px; margin:0 auto; width:100%}
+}
+@media (max-width:430px){
+  .tv{width:100%}
+  .pad-body{grid-template-columns:84px 1fr}
+  .dpad{width:84px; height:84px}
+  .dp.up{left:28px; width:28px; height:30px}
+  .dp.down{left:28px; width:28px; height:30px}
+  .dp.left{top:28px; width:30px; height:28px}
+  .dp.right{top:28px; width:30px; height:28px}
+  .dp-center{left:28px; top:28px; width:28px; height:28px}
+  .face{height:84px; width:96px}
+  .face-btn{width:30px; height:30px; font-size:11px}
+  .face-btn.x{left:33px; top:0}
+  .face-btn.y{left:0; top:27px}
+  .face-btn.b{right:0; top:27px}
+  .face-btn.a{left:33px; top:54px}
+  .caption{font-size:8px; letter-spacing:.14em; flex-wrap:wrap; justify-content:center}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="room">
+  <div class="lamp-glow" aria-hidden="true"></div>
+
+  <main class="set">
+    <div class="tv">
+      <div class="tv-body">
+        <div class="tv-screen">
+          <canvas id="game" width="256" height="224" role="img" aria-label="Maria Quest game screen"></canvas>
+          <div class="scanlines" aria-hidden="true"></div>
+          <div class="crt-glare" aria-hidden="true"></div>
+          <div class="crt-vignette" aria-hidden="true"></div>
+        </div>
+        <div class="tv-chin">
+          <span class="brand">K-TRON<span class="brand-sub">COLOUR</span></span>
+          <span class="power-led" id="powerLed" aria-hidden="true"></span>
+          <div class="knobs" aria-hidden="true">
+            <span class="knob"><i></i></span>
+            <span class="knob"><i></i></span>
+          </div>
+          <span class="model">KV-16</span>
+        </div>
+      </div>
+      <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
+      <p class="controls-hint">ARROWS MOVE · Z TALK · X BACK · ENTER START</p>
+    </div>
+
+    <div class="rig">
+      <div class="console" aria-hidden="true">
+        <div class="cart">
+          <div class="cart-label">
+            <span class="cart-title">MARIA QUEST</span>
+            <span class="cart-sub">16-BIT · K-01</span>
+          </div>
+          <div class="cart-ridge"></div>
+        </div>
+        <div class="console-body">
+          <div class="console-top">
+            <span class="switch power"><i></i></span>
+            <span class="switch reset"><i></i></span>
+            <span class="switch-label">POWER</span>
+            <span class="switch-label">RESET</span>
+          </div>
+          <div class="console-ports"><span></span><span></span></div>
+          <span class="console-brand">K-ENTERTAINMENT SYSTEM</span>
+        </div>
+      </div>
+
+      <div class="pad" id="pad">
+        <div class="pad-top">
+          <span class="shoulder">L</span>
+          <span class="shoulder">R</span>
+        </div>
+        <div class="pad-body">
+          <div class="dpad" role="group" aria-label="Directional pad">
+            <button class="dp up" data-btn="up" aria-label="Up"></button>
+            <button class="dp down" data-btn="down" aria-label="Down"></button>
+            <button class="dp left" data-btn="left" aria-label="Left"></button>
+            <button class="dp right" data-btn="right" aria-label="Right"></button>
+            <span class="dp-center"></span>
+          </div>
+          <div class="face">
+            <button class="face-btn x" data-btn="x" aria-label="X">X</button>
+            <button class="face-btn y" data-btn="y" aria-label="Y">Y</button>
+            <button class="face-btn b" data-btn="b" aria-label="B">B</button>
+            <button class="face-btn a" data-btn="a" aria-label="A">A</button>
+          </div>
+          <div class="pad-mid">
+            <button class="pill select" data-btn="select" aria-label="Select">SELECT</button>
+            <button class="pill start" data-btn="start" aria-label="Start">START</button>
+          </div>
+        </div>
+        <span class="pad-brand">K-01 SUPER PAD</span>
+      </div>
+    </div>
+  </main>
+
+  <p class="caption">
+    <span class="dot-live"></span> INSERT CARTRIDGE · PRESS START
+    <button class="sound-btn" id="soundBtn" aria-pressed="true">SOUND: ON</button>
+  </p>
+</div>
+
+<script>
+const ASSET_SRC = {"cake": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAYAAACbU/80AAAAsklEQVR4nGNgGAWjYKQDRkIK/v948Z8iCzgk8NrBQtDynwcosZ/h/48X//E5AqcEVss7BVD55R+Ik2d3wBkSTLgcgAHQDUcXIySPAxDvABoB0qKAXIAnCrAKUprycQFsjsCZC17cPkFVyyVULbCKD3gaGHAHYMQJreIfbiFaOsCaBk5tnEQTy8388zDEBjwKBtwBKPFB6/iHW4qUDjDSwK3ds2hquZprGqpjkDkDEQIDDgBmGTkftKJDAwAAAABJRU5ErkJggg==", "cursor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR4nGNgoBb4fz3u///rcf9J1cdEqUEYBpBqEE4DiDWIoAGEDCLaAFwGkWwAAwMDA6PmIkYYm4UcTciALBfgNYBRcxEjDCOL44oJFAPQNRFjCBMuxcQCgmFArsH0AwDXMjQaso6+6QAAAABJRU5ErkJggg==", "flame_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAWklEQVR4nGNgQAL/5zv/Z0ADTOiS6IqYUJRbSKMbAFGArguZjzABpttCmoHBQhquCMWKWycvMtw6eRHFCkZkY28xvmFgYGBgUPsvwsCYuJeRAR38n+/8H909AETIJEDgmL4UAAAAAElFTkSuQmCC", "flame_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAU0lEQVR4nGNgQAP/5zv/R+Yz4ZNEUfB/vvN/BgtpdHlUExgYGBgYLKRRTGLCqhtJEQtM7NbJi3B5NXN9OJsR2Q23GN9AFPwXYWBM3AuXQ/EFuk8A/4kiWn66574AAAAASUVORK5CYII=", "hero_down_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABCUlEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJSzoilTFuBimdlVgNSC7rANuCAxgeAGmWd1nNlwMxsZmMIYBMHBzSypWNlEGPLx2jSgxDANggSOvpYWhECZ27M4LRuTYwHABj00a1rQBk0OPSgzFLwL8caYDBgYGBokNGxmtVCT+w1yL4gKY5hOP32JohIm9CPD/j5wO4IwvR2b9Z2BgYPjSsxWfAxh4Srzh3sFwATmAYgMwAlFZ2RZvIN69exhFz8B7Aa8Bd+8eZkR3Mn1dQAxAKVC6ooz/MzAgCoyyuxA63RypEDE3/l+27CzcWzhdgKwImU11AADkz15/dTbBqAAAAABJRU5ErkJggg==", "hero_down_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABGUlEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJSzoilTFuBimdlVgNSC7rANuCAxgeAGmWd1nNlwMxsZmMIYBMHBzSypWNlEGPLx2jSgxDANggSOvpYWhECZ27M4LRuTYwHABj00a1rQBk0OPSgzFLwL8caYDBgYGBokNGxmtVCT+w1yL4gKY5hOP32JohIm9CPD/j5wO4IwvR2b9Z2BgYPjSsxWfAxh4Srzh3sFwATmAYgMwAlFZ2RZvIN69exhFD4oL0DXfvXuYEV0DuhqcXkDWiG4IUQYQC1Cyc7o5UlY1N/5ftuwsIwMDA0NXlPF/BgaEXNldhDK40yCKoAqgGtEBMWqGIAAAvbxqpmE10XMAAAAASUVORK5CYII=", "hero_left_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAA+0lEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJSzoimCap3ZV4HIIA49NGpyN4QV0zeo+s3EahNMAZHBzSyoDAwMDw8Nr14gz4Parb1gVy2tpMTAwMDDw2KShhBs8DKxUJP4fu/OC8cuRWThjAacLkKMH3QZkgE0OLgBzwYsAf7wukNiwEcUQeBggaz7x+C2GRpgYugUopn05Muv/l56t+BzAwFPiDaGh3iEYjYQAigH4AhAXwNCgrGyLNxDv3j2MPRDJBRQbgJEbcQF0p1PNBdT1QleU8X8Ghm9YFZbdpcAFZcvOkpw+iAYAw1tRk08BNvwAAAAASUVORK5CYII=", "hero_left_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAZCAYAAAA4/K6pAAABA0lEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJSzoimCap3ZV4HIIA49NGpyN4QV0zeo+s3EahNMAZHBzSyoDAwMDw8Nr14gz4Parb1gVy2tpMTAwMDDw2KShhBs8DKxUJP4fu/OC8cuRWThjAacLkKMH3QZkgE0OLgBzwYsAf7wukNiwEcUQeBggaz7x+C2GRpgYugUopn05Muv/l56t+BzAwFPiDaGh3iEYjYQAigH4AhAXwNCgrGyLNxDv3j2MPRDJBdQ1gJDzKXYBuv9RDCA18EhyAS7NDAxIuTHd/BtOA8ru4jYc7oKyZWdJTkRUAQDLcFgb5YmAUwAAAABJRU5ErkJggg==", "hero_right_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAA70lEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJSgGfDkyC6ft2WUdcEOQDcDwAjJQ95kNZ0/tqsCqBqsBD69dY2BgYGC4uSUVn/mYBvDYpDEyMDAwyGtpYTUUFgbIACNa8IUDzBIrFYn/sHDA8ALMFbg0w9iwGMNQ/CLAH68LJDZsxO0CmOYTj99iaISJvQjw/481HcD8/qVnKz4HMPCUeKN4BW86IAaQbAB6IGMEorKyLd5AvHv3MIoe+nuBoAF37x5mRHcmfV1AKsDp1K4oY5yxUbbsLOGEhKyIpgAAB4lbzMVKGZ0AAAAASUVORK5CYII=", "hero_right_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAZCAYAAAA4/K6pAAAA/ElEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJSgGfDkyC6ft2WUdcEOQDcDwAjJQ95kNZ0/tqsCqBqsBD69dY2BgYGC4uSUVn/mYBvDYpDEyMDAwyGtpYTUUFgbIACNa8IUDzBIrFYn/sHDA8ALMFbg0w9iwGMNQ/CLAH68LJDZsxO0CmOYTj99iaISJvQjw/481HcD8/qVnKz4HMPCUeKN4BW86IAaQbAB6IGMEorKyLd5AvHv3MIoe+nuBYgPQvYhhALofyXIBIUOQXYHTC8S6hAWfZLo5ZvaFgbK7BFyAD5QtO0tSOOEFAEsIYDrAzKjrAAAAAElFTkSuQmCC", "hero_up_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAA5ElEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJRguwKUZlxyGATBb8LkAGbAQqxAXwHABqYBsA2ABjmIAtnhGB8fuvGBEjk6MMFinY47XAIk7G1EsQ3HBiwD//wwMDAwnHr/F0AgTexHg/x/ZpXDGlyOz/jMwMDB86dmK1wU8Jd4Q2iYN0wXkAIoNwAh1ZWVbnJmJgYGB4e7dwyh6Bt4LeA24e/cwI7qT6esCYgBKUu6KMv7PwIDIymV3IXS6OVL2Njf+X7bsLO4SCa4ZSREym+oAACdvTfLiuZ1gAAAAAElFTkSuQmCC", "hero_up_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAA6ElEQVR4nGNgoBAwYhO0UpH4j0382J0XGOqZiNWMS44RmwJVMS6sBtx+9Q3DJRguwKUZlxyGATBb8LkAGbAQqxAXwHABqYBsA2ABjmIAtnhGB8fuvGBEjk6MMFinY47XAIk7G1EsQ3HBiwD//wwMDAwnHr/F0AgTexHg/x/ZpXDGlyOz/jMwMDB86dmK1wU8Jd4Q2iYN0wXkAIoNwAh1ZWVbnJmJgYGB4e7dwyh6qOsCZNvRbcIlR7ELUBJSujlSJjI3/l+27CwjAwMDQ1eU8X8GBoRc2V2EMrhTIIqgCqAa0QExaoYgAACdjFUcL/JNkAAAAABJRU5ErkJggg==", "item_cake": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZklEQVR4nGNgGAWM6AL/f7z4j1cDhwSKHhYMzT8P4LXx/48X/5ENYcLQ3CkAwTCAzv95AMWVcJOIsR0O2B3gXkE1gAQAMwAlDF7cPkGUZglVCzgbxYBH106RbADFXmBCFyBF8zABAE9YL3mc+ZqKAAAAAElFTkSuQmCC", "item_candle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAX0lEQVR4nGNgGNTg/3zn/xRp/v9xxX+yDfn/ccX//9fj/v//uIIyV5CtmYGBgUFawJR8A6QFTP//r9rxn5AhTHhNqTMgaBF+A5ouUGjAkHABIzZBbCH/9MNprGoHHgAA+zEpfwAfMdIAAAAASUVORK5CYII=", "item_coin": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAaUlEQVR4nGNgGGjAiE3w5gL9/9jE1RMuYqhnwaZZzVwfq203FzD8RzeEEVUBkmYpL1Tdz7YxMDAwMNw6eRHFJUxYrULXjEsMpwEkgMFqADTACIoxYEkH+KIRPQawGgAzBJs4toQ0ChgYAAgFIxc6TuJvAAAAAElFTkSuQmCC", "item_gift": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAV0lEQVR4nGNgGGjAiEvi//W4/ygKNRdhVYshiK4RQwOaQdR1wQZjGxRN/kuUGBgYGBg2xtxD0RRw9ghcHxM+5xIDRg1gYGBB5tz6/AVFstv/EqXmjwgAAFwqF4AaBzlsAAAAAElFTkSuQmCC", "item_heart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAU0lEQVR4nGNgGFTgf3b2///Z2f+JFWdgYGBgQlZEChsGGHFJ4AOMU6cyYriAXEAdA5CdRAigq2XCJUGMZhQDCBmCSw4jDLApJMWLcIAv8YwCVAAAcKIpuIFlMywAAAAASUVORK5CYII=", "item_pants": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgGPKAEcaQFjD9T4rGpx9OMzIwMDCwIAtyCHMQpfnH2x9wNhMptmIDeA0QF5dnEBeXx2sAShgQ6wUGBog3nn44zYjXBT/e/kDxLzZAMAyefjjNiM8Q2gYiMQAlHaCH+MO3NwnKoRjw8NpNBlwAn9zAAgCopST1tKwjMgAAAABJRU5ErkJggg==", "npc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABBklEQVR4nGNgoBAwogtIC5j+x6fh6YfTKHpQONICpv+nKrPjtTH77k8UQ1iwKbr1+QtWzWq8PBhiGAZk3/3JwMDAit36Vz8JGyAv8hi7Zih4+EYWvwEMDAwMuxY04TTALaGO4ekHBJ8Jn23qPrOxspEBXgNubknFykYGGOngy5FZ/xkYGBgeXruGIi6vpcXAwMDAwGOThjsdMDCQnpBQAlFawPR/fFYiPv0MC6cx/Ec2BB4GMKcTA5DV4g1EYgDcAPTAwQeQ1VLPBQwMmCGMDeCNBQYGBoZVB7HnRKJcQA7Aa8Cdo2WMd46W4fUWxS5AMb0ryhglMZUtO8uITxyvC5AVIbOpDgD3QVI3aotpOAAAAABJRU5ErkJggg==", "slime": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAm0lEQVR4nGNgGPKAEZeEz4aA/8j8LQEbsKrFEIRp5JHgQxH/8uITVoNQOD4bAv6ja0QHX158QjGEiRTNMJche48Jm6LDHteJEsNpACkAqwG2OzSJEiPogsMe13E6HQZYYIxHZ78xaHmjBiIuWx+d/QZno0SjXq3bfwYGBgYtbwmsGq9tfcHAwMDAcKl5F1wfRkKCGYILIGseHAAAVFMyvRNQk/oAAAAASUVORK5CYII=", "slime_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoUlEQVR4nGNgGAWMuCR8NgT8R+ZvCdiAVS2GIEwjjwQfiviXF5+wGoTC8dkQ8B9dIzr48uITiiFM2DQf9riOoREmxiPBh+I9JgyVJAKsBtju0CRKDG4ALr8f9riO1TvI3mBhYGBgeHT2G4OWN6YBuGyF6WFgQIoFvVq3/wwMDAxa3hI4NTEwMDBc2/qCgYGBgeFS8y5GFAOQDSEEYJoHBwAAZBk3tbSP1MMAAAAASUVORK5CYII=", "star": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR4nGNgoCX4/+PF//8/XvzHp4YJn2ZsbKINIBYwEmMLVo0cEowoLoAJkKIZxQBiDUFXg2IAMd5AV8OESwLZJnRbkdVijQWYBkYOCUZkNiHXjYKBAgBUuSRUq+lBTQAAAABJRU5ErkJggg==", "tile_bush": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAn0lEQVR4nGNgGAUUA0Zsgj4bAv7D2FsCNmBVg9UAmEYddQ242JWbNxgYGBgYHp39xnCpeReGYRgGIGtGNwSbq5iwOZsQ8NkQ8F+v1u0/igGkAjljLgYGBqgX9Grd/sMEGBiwhwE28OjsNwYWZA7MEHya0AHZXnh09hvCAFj0PDr7DS6BrhCb2KXmXYwsGLJYNGEzBAYwEgYsevAB5AQFAIAbRA+7DzH5AAAAAElFTkSuQmCC", "tile_door": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhElEQVR4nGM8ubLqPwMFgEVOywxD8NG1UwzYxLEagMxZ3N6M4GzciVNTbGUtdgMYGBgYxIR48dr46t1n3C6AgRuP3mHVrCEnhCHGhNc6IsDAG8Dy6NopkjUh60FNB9CoQw+s+Gw5BgYGBoaFUx8xMDAwoKQRyr1AjCKYzdjAwMfCwBsAAB7GHdsgdgnlAAAAAElFTkSuQmCC", "tile_fence": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAASklEQVR4nGNgoBaIsZL7T6w4shgjNsElxx7hFUcWY6LE1XAXdEUZ/7/04DVcUE9BFM7GJo4sRrELqOMFBobRQKQEDHwgUmwAxQAA42k3ri9OLZwAAAAASUVORK5CYII=", "tile_flowers": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4nGOMOBH3n4ECwPT82hsGBgYGhufX3jDA2CQZIKklgiGIzaDl/AiMLA93wYGzigwHzioyLF/Mi9s6KS9MF6Dw2mwZGBgYGLC5ioGBgYHh2TYMeSZJLRGEk6oO47Q88iMDg/6yFwyRH1HFWeAKYj8zXNv6gkHLWwKnIdjkmAgpIASYGBggfkKOTmIATB0TugacAYgDwMMA5gpJLRGG5fwIBeiBhm4RC7KNKLZLecGjDQaQ00hk7GeIF3C6DU0zHEDTCgxghAHM2djinIGBASOtMNrP8/pPSsChpxWsmQkfQE8rAAKrUysjLnz3AAAAAElFTkSuQmCC", "tile_grass": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAa0lEQVR4nGOMOBH3n4ECwESqhufX3lBmAMUukNQSId4AdOeS7AJ027AZTrQXkF2DzGZCFyDWNTA+WbGAbBgTTOD5tTdEuQQdMME0SWqJ4A00nAbgkiDWNUzItqJrwmYI0UmZWO8w0j03ogMAAicrFFTU13kAAAAASUVORK5CYII=", "tile_grass2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcklEQVR4nGOMOBH3n4EAeH7tDYOklghWOSZCmgkBggbgsx3DgOfX3lDuAnRD8NkONwCmSVJLBEMDIVcxwTSiKyTWO4zERCNBF+ACxLiCtumAUAyQ5QJ0b5FkALZUyURK6oNpRtZDeSwQE1C4XMLAwMAAAJbbLhQHOUy+AAAAAElFTkSuQmCC", "tile_path": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAe0lEQVR4nJ1SQQqAMAyLxS8o+N19ydf4gsH2CD21jIlpa28jWZqQLtdZbiSm14bt2O0tM9hrowLjZwBYGRhxIz6Nu6ECLI5iwsgskmISIbN5RfBacAXUSUTIWsjmV761kM3/eYmRmd2mBcbtvy5xdOBeoucAIBF0k1fnAw18NadTcQE3AAAAAElFTkSuQmCC", "tile_roof_left": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjklEQVR4nKWRsRGAIAxFv56lruECtg7hqA5h6wKsAb02hgtcSHKYigN/3jMBjDq3/dHeR6sBNWk1Gnrox33lnMtAM2oaWP/+y8Bs4KUDwNRLDjEBEGbgoYeYsC5znwGFyaCYgUYPMRVhMnBtgQeITHd5BhKdPuZU3kw1qKl05mHg20JNb9GkKrbAlSWaVC9iH1DslCaxMwAAAABJRU5ErkJggg==", "tile_roof_mid": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAT0lEQVR4nGNgGPKAsUvN4D8lBjBR6gIWNV4eygy49fkLdV1w6/MXBnyuQpenOAwoD0RsYUAoXJDlWRgYGEjyMzoYBGHAwECanzEMoDQdAAAfKiKJ9TZh3AAAAABJRU5ErkJggg==", "tile_roof_right": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhElEQVR4nJ3SsRGAIAwF0MhZwhosYOsQjuoQti7AGtBjlTsCGD6kJfl5uYNoUPdxZu19Xx3k2tDB632aXiFANzaCmcGewqxsFQEhJri5pzXeWQox0UxQI/DOEgfNKoQADVEFyEml4leAagw394Y1DSvEP+CgWqBpoJ9YaniBOGFUtarUfC/MZlNfn/6GAAAAAElFTkSuQmCC", "tile_roof_top": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAY0lEQVR4nGNgGAUEgbSA6X988kyENOeL/WboUjPAaQheA4gBOA2QFjD9P1WZHc7H5QqsBqBrxmcIhgG4NOMCJIcBuitQDCDWdmRD4AaQ6nQUA8jRDHMFRemgS83gPxO5TocBAAzmIEBfwlPbAAAAAElFTkSuQmCC", "tile_sign": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR4nGNgGGjAyMDAwNAVZfyfHM1ly84yssA4Vla6JGk+duwyAwMDAwMTOTYjAxZ0gRnL9uHVkBHlhN8AdAVUcwEugyl2AfUCERYtpAJGfJLICaxs2Vmsain2wjAwAAB9khWOcY0lmwAAAABJRU5ErkJggg==", "tile_tree": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxklEQVR4nKWSoRKDMBBEH0xVfS3TQVVh6qqqqiowdf2OOhT/UoNBVKH4gRgUCpGPwFJFJoELhemq3GV37ybZAAH3Mh3s+pOWgcQDmF1MxSO06mnyasZ3GpI4jiOnrovWMQq3iAGujxNJdjPccMZYEEsmIeA4bkGS3QbvBl2nvcK6aM3ZGGjVrzKxxQA7u9CqJzrvRRNpgNnA/haJ6BM3eRU4OdjymOPQUGquFYMQ5aVtfkZ5iuclGgCS44HXW4lcbw7W4m+DLxglTJpt55RGAAAAAElFTkSuQmCC", "tile_wall": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQElEQVR4nGM8ubLqPwMFgEVOywxD8NG1UwzYxLEBJkpsHzWASgawPLp2CqsELnEMA4iNb5ih6OoHPgxGDWBgAADDow8ROPXzoQAAAABJRU5ErkJggg==", "tile_water": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAp0lEQVR4nJ1TuxGAUAhDzlFsrd3ByiEcwdYNHMEh3MXWXZ6NKBcD55nmfS6BwONV/VyKBGhakWN/VgZlIoOJLAjjaiRCWBDkaiZCV4ynzFrmCsup+rmUphUZOh5oWeMExy5S22YLLDKRd6JfOs1KsbPiBet0hjtA1unM1R0g6zSKPLeOsvgRnsbrEl5qWa9nxEw+Q/YPPo0ylvNrlL0Qua/fGGWK5uQEyG5WZWzXIaMAAAAASUVORK5CYII=", "tile_window": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAj0lEQVR4nGM8ubLqPwMFgEVOywxD8NG1UwzYxLEBJkpsZ2BgYGBB5pSm5yHxluDU1D1zEnYDGBgYGP7F7EPhMy1xQhFjWuKEKo/NhqYoZZy2owOsBtQtu0u0ARheQHciLjG4AY+unUIRICYMkPWgpQPcIY8MkPVQNx0wMJAeBozPL28gOi9gS+IUe2HgDQAAuTQp59Hf3MkAAAAASUVORK5CYII="};
+const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f3636000c3e031e301f0c00006333180c6663001c361c6e3b336e000606030000000000180c0606060c1800060c1818180c060000663cff3c660000000c0c3f0c0c000000000000000c0c060000003f0000000000000000000c0c006030180c060301003e63737b6f673e000c0e0c0c0c0c3f001e33301c06333f001e33301c30331e00383c36337f3078003f031f3030331e001c06031f33331e003f3330180c0c0c001e33331e33331e001e33333e30180e00000c0c00000c0c00000c0c00000c0c06180c0603060c180000003f00003f0000060c1830180c06001e3330180c000c003e637b7b7b031e000c1e33333f3333003f66663e66663f003c66030303663c001f36666666361f007f46161e16467f007f46161e16060f003c66030373667c003333333f333333001e0c0c0c0c0c1e007830303033331e006766361e366667000f06060646667f0063777f7f6b63630063676f7b736363001c36636363361c003f66663e06060f001e3333333b1e38003f66663e366667001e33070e38331e003f2d0c0c0c0c1e003333333333333f0033333333331e0c006363636b7f7763006363361c1c3663003333331e0c0c1e007f6331184c667f001e06060606061e0003060c18306040001e18181818181e00081c36630000000000000000000000ff0c0c18000000000000001e303e336e000706063e66663b0000001e3303331e003830303e33336e0000001e333f031e001c36060f06060f0000006e33333e301f0706366e666667000c000e0c0c0c1e00300030303033331e070666361e3667000e0c0c0c0c0c1e000000337f7f6b630000001f333333330000001e3333331e0000003b66663e060f00006e33333e307800003b6e66060f0000003e031e301f00080c3e0c0c2c18000000333333336e0000003333331e0c000000636b7f7f3600000063361c36630000003333333e301f00003f190c263f00380c0c070c0c38001818180018181800070c0c380c0c07006e3b000000000000";
+</script>
+<script>
+/* MARIA QUEST — a tiny 16-bit birthday game.
+   Canvas 256x224, hand-made sprites, 8x8 bitmap font, Web Audio chip sound. */
+(() => {
+  'use strict';
+
+  const W = 256, H = 224, TS = 16;
+  const cv = document.getElementById('game');
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  /* ------------------------------------------------------------------ assets */
+  const IMG = {};
+  let loaded = 0, total = 0, ready = false;
+  Object.keys(ASSET_SRC).forEach((k) => {
+    total++;
+    const im = new Image();
+    im.onload = () => { loaded++; if (loaded === total) ready = true; };
+    im.onerror = () => { loaded++; if (loaded === total) ready = true; };
+    im.src = ASSET_SRC[k];
+    IMG[k] = im;
+  });
+
+  /* ------------------------------------------------------------------- font */
+  const FONT = [];
+  for (let i = 0; i < FONT_DATA.length; i += 2) FONT.push(parseInt(FONT_DATA.slice(i, i + 2), 16));
+  const atlases = {};
+  function atlas(color) {
+    if (atlases[color]) return atlases[color];
+    const c = document.createElement('canvas');
+    c.width = 95 * 8; c.height = 8;
+    const g = c.getContext('2d');
+    g.fillStyle = color;
+    for (let ch = 0; ch < 95; ch++) {
+      for (let row = 0; row < 8; row++) {
+        const bits = FONT[ch * 8 + row] || 0;
+        for (let col = 0; col < 8; col++) {
+          if (bits & (128 >> col)) g.fillRect(ch * 8 + col, row, 1, 1);
+        }
+      }
+    }
+    atlases[color] = c;
+    return c;
+  }
+  function text(str, x, y, color = '#fff8e8', scale = 1, shadow = null) {
+    str = String(str).toUpperCase();
+    if (shadow) textBasic(str, x + scale, y + scale, shadow, scale);
+    textBasic(str, x, y, color, scale);
+  }
+  function textBasic(str, x, y, color, scale) {
+    const a = atlas(color);
+    for (let i = 0; i < str.length; i++) {
+      let code = str.charCodeAt(i) - 32;
+      if (code < 0 || code > 94) code = 31;
+      ctx.drawImage(a, code * 8, 0, 8, 8, x + i * 8 * scale, y, 8 * scale, 8 * scale);
+    }
+  }
+  const tw = (s, scale = 1) => String(s).length * 8 * scale;
+  function ctext(str, y, color, scale = 1, shadow = null) {
+    text(str, Math.round((W - tw(str, scale)) / 2), y, color, scale, shadow);
+  }
+  function tri(x, y, color, dir = 'down') {
+    ctx.fillStyle = color;
+    if (dir === 'down') { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6, y); ctx.lineTo(x + 3, y + 4); ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 4, y + 3); ctx.lineTo(x, y + 6); ctx.fill(); }
+  }
+  function wrap(str, cols) {
+    const out = [];
+    let line = '';
+    str.split(' ').forEach((word) => {
+      if (!line.length) line = word;
+      else if ((line + ' ' + word).length <= cols) line += ' ' + word;
+      else { out.push(line); line = word; }
+    });
+    if (line.length) out.push(line);
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ audio */
+  const Snd = {
+    ctx: null, master: null, on: true, musicTimer: null, musicOn: false, bar: 0,
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.6;
+      const comp = this.ctx.createDynamicsCompressor();
+      this.master.connect(comp); comp.connect(this.ctx.destination);
+    },
+    resume() { this.init(); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+    tone(freq, dur = .1, type = 'square', vol = .07, when = 0, slide = 0) {
+      if (!this.ctx || !this.on) return;
+      const t = this.ctx.currentTime + when;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + .008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + dur + .02);
+    },
+    noise(dur = .18, vol = .12, when = 0) {
+      if (!this.ctx || !this.on) return;
+      const t = this.ctx.currentTime + when;
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200;
+      const g = this.ctx.createGain(); g.gain.value = vol;
+      src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
+    },
+    blip() { this.tone(760, .045, 'square', .035); },
+    confirm() { this.tone(520, .06, 'square', .05); this.tone(780, .08, 'square', .05, .06); },
+    item() { [660, 880, 1320].forEach((f, i) => this.tone(f, .1, 'square', .055, i * .07)); },
+    bad() { this.tone(160, .16, 'sawtooth', .05, 0, 90); },
+    boom() { this.noise(.4, .16); this.tone(90, .35, 'sawtooth', .09, 0, 40); },
+    fanfare() {
+      const n = [523, 659, 784, 1046, 784, 1046, 1318];
+      n.forEach((f, i) => this.tone(f, .16, 'square', .06, i * .12));
+      this.tone(261, .9, 'triangle', .06, 0);
+      this.tone(392, .9, 'triangle', .05, 0);
+    },
+    /* 8-bit loop: lead + bass, scheduled bar by bar */
+    startMusic() {
+      this.resume();
+      if (!this.ctx || this.musicOn || !this.on) return;
+      this.musicOn = true; this.bar = 0;
+      const BPM = 138, beat = 60 / BPM;
+      const lead = [
+        [659, 1], [784, 1], [880, 1], [784, 1], [659, 1], [587, 1], [523, 1], [0, 1],
+        [587, 1], [659, 1], [784, 1], [659, 1], [587, 1], [523, 1], [0, 2],
+        [523, 1], [659, 1], [784, 1], [880, 1], [784, 1], [659, 1], [587, 1], [0, 1],
+        [523, 1], [587, 1], [659, 1], [784, 1], [1047, 2], [0, 2]
+      ];
+      const bass = [131, 131, 165, 165, 175, 175, 196, 196, 131, 131, 165, 165, 175, 196, 131, 131];
+      const play = () => {
+        if (!this.musicOn || !this.ctx || !this.on) return;
+        const t0 = this.ctx.currentTime + .06;
+        let step = 0;
+        for (const [f, len] of lead) {
+          if (f) this.tone(f, len * beat * .85, 'square', .028, step * beat);
+          step += len;
+        }
+        bass.forEach((f, i) => this.tone(f, beat * 1.7, 'triangle', .035, i * beat * 2));
+        this.tone(880, .05, 'square', .012, beat * 4);
+        this.tone(880, .05, 'square', .012, beat * 12);
+        this.musicTimer = setTimeout(play, step * beat * 1000 - 120);
+      };
+      play();
+    },
+    stopMusic() { this.musicOn = false; clearTimeout(this.musicTimer); },
+    toggle() {
+      this.on = !this.on;
+      if (this.master) this.master.gain.setTargetAtTime(this.on ? .6 : 0, this.ctx.currentTime, .04);
+      if (this.on) this.startMusic();
+      return this.on;
+    }
+  };
+
+  /* ------------------------------------------------------------------ input */
+  const held = { up: false, down: false, left: false, right: false };
+  let queue = [];
+  function btnDown(b) {
+    if (b in held) { if (!held[b]) { held[b] = true; } return; }
+    queue.push(b);
+  }
+  function btnUp(b) { if (b in held) held[b] = false; }
+  function take(b) { const i = queue.indexOf(b); if (i >= 0) { queue.splice(i, 1); return true; } return false; }
+
+  const KEYMAP = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    w: 'up', s: 'down', a: 'left', d: 'right',
+    z: 'a', x: 'b', Enter: 'start', ' ': 'a', Shift: 'b'
+  };
+  addEventListener('keydown', (e) => {
+    const b = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
+    if (b) { e.preventDefault(); btnDown(b); konami(e.key); Snd.resume(); }
+  });
+  addEventListener('keyup', (e) => {
+    const b = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
+    if (b) { e.preventDefault(); btnUp(b); }
+  });
+
+  document.querySelectorAll('[data-btn]').forEach((el) => {
+    const b = el.dataset.btn;
+    const dn = (e) => { e.preventDefault(); Snd.resume(); btnDown(b); el.classList.add('on'); };
+    const up = (e) => { e.preventDefault(); btnUp(b); el.classList.remove('on'); };
+    el.addEventListener('pointerdown', dn);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointerleave', up);
+    el.addEventListener('pointercancel', up);
+  });
+
+  /* touch: swipe on the TV, tap = A */
+  let touchStart = null;
+  cv.addEventListener('pointerdown', (e) => {
+    Snd.resume();
+    touchStart = { x: e.clientX, y: e.clientY, moved: false };
+    if (e.pointerType === 'mouse') return;
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!touchStart || e.pointerType === 'mouse') return;
+    const dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+    if (Math.hypot(dx, dy) > 14) {
+      touchStart.moved = true;
+      held.left = dx < -14 && Math.abs(dx) > Math.abs(dy);
+      held.right = dx > 14 && Math.abs(dx) > Math.abs(dy);
+      held.up = dy < -14 && Math.abs(dy) >= Math.abs(dx);
+      held.down = dy > 14 && Math.abs(dy) >= Math.abs(dx);
+    }
+  });
+  const touchEnd = (e) => {
+    if (touchStart && !touchStart.moved && Math.hypot(e.clientX - touchStart.x, e.clientY - touchStart.y) < 14) {
+      btnDown('a');
+    }
+    held.left = held.right = held.up = held.down = false;
+    touchStart = null;
+  };
+  cv.addEventListener('pointerup', touchEnd);
+  cv.addEventListener('pointercancel', () => { held.left = held.right = held.up = held.down = false; touchStart = null; });
+
+  /* konami */
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'x', 'z'];
+  let kbuf = [], secret = false;
+  function konami(key) {
+    const k = key.length === 1 ? key.toLowerCase() : key;
+    kbuf.push(k);
+    if (kbuf.length > 10) kbuf.shift();
+    if (kbuf.join(',') === KONAMI.join(',')) {
+      secret = true;
+      document.body.classList.add('dmg');
+      if (state === 'title') { Snd.confirm(); }
+      kbuf = [];
+    }
+  }
+
+  /* ------------------------------------------------------------------- map */
+  const MAP = [
+    'TTTTTTTTTTTTTTTT',
+    'TGGGGGGGGGGGGGGT',
+    'TGlmmmrGGGGGGGGT',
+    'TGHHDHHGGGGGGGGT',
+    'TGGGGGGGGGGGGGGT',
+    'TGGGGGfGGGGGGGGT',
+    'TGGfGGGGGGGGGGGT',
+    'TGGGGGGGGGGGGGGT',
+    'TGGGGGPPPGGGGGGT',
+    'TGGGGGPGGGGGGGGT',
+    'TGGGGGPGGGGGGGGT',
+    'TGGfGGPGGGWWWGGT',
+    'TGGGGGPPPPWWWGGT',
+    'TTTTTTTTTTTTTTTT'
+  ];
+  const SOLID = new Set(['T', 'B', 'W', 'H', 'D', 'l', 'm', 'r', 'F', 'S']);
+  const TILEIMG = {
+    T: 'tile_tree', B: 'tile_bush', W: 'tile_water', H: 'tile_wall', D: 'tile_door',
+    l: 'tile_roof_left', m: 'tile_roof_mid', r: 'tile_roof_right',
+    F: 'tile_fence', S: 'tile_sign', f: 'tile_flowers',
+    P: 'tile_path', G: null
+  };
+  const at = (c, r) => (r < 0 || r >= 14 || c < 0 || c >= 16) ? 'T' : MAP[r][c];
+  function blocked(px, py) {
+    const c = Math.floor(px / TS), r = Math.floor(py / TS);
+    return SOLID.has(at(c, r));
+  }
+  function blockedBox(x, y) {
+    return blocked(x, y) || blocked(x + 9, y) || blocked(x, y + 7) || blocked(x + 9, y + 7);
+  }
+
+  /* ----------------------------------------------------------------- world */
+  const START = { x: 4 * TS, y: 4 * TS - 8 };
+  const player = { x: START.x, y: START.y, dir: 'down', frame: 0, anim: 0, moving: false };
+  const npc = { x: 10 * TS, y: 7 * TS - 8 };
+  const ITEMS = [
+    { id: 'candle', x: 14 * TS + 8, y: 2 * TS + 8, img: 'item_candle', name: 'CANDLE' },
+    { id: 'cake', x: 2 * TS + 8, y: 11 * TS + 8, img: 'item_cake', name: 'CAKE SLICE' },
+    { id: 'gift', x: 13 * TS + 8, y: 11 * TS + 8, img: 'item_gift', name: 'GIFT' },
+    { id: 'pants', x: 14 * TS + 8, y: 12 * TS + 8, img: 'item_pants', name: 'BLACK BAGGY PANTS', joke: true }
+  ];
+  let got = { candle: false, cake: false, gift: false, pants: false };
+  let state = 'title', fade = 0, flash = 0, tick = 0, shake = 0;
+
+  /* ---------------------------------------------------------------- dialog */
+  const dlg = { active: false, lines: [], i: 0, chars: 0, onDone: null, speaker: '' };
+  function say(speaker, lines, onDone) {
+    dlg.active = true; dlg.speaker = speaker; dlg.lines = lines; dlg.i = 0; dlg.chars = 0; dlg.onDone = onDone;
+  }
+  function updateDialog() {
+    if (!dlg.active) return;
+    const line = dlg.lines[dlg.i] || '';
+    if (dlg.chars < line.length) {
+      dlg.chars = Math.min(line.length, dlg.chars + 0.7);
+      if (tick % 3 === 0 && dlg.chars < line.length) Snd.blip();
+    }
+    if (take('a') || take('b') || take('start')) {
+      if (dlg.chars < line.length) { dlg.chars = line.length; Snd.blip(); }
+      else if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.chars = 0; Snd.blip(); }
+      else {
+        dlg.active = false; Snd.confirm();
+        const cb = dlg.onDone; dlg.onDone = null;
+        if (cb) cb();
+      }
+    }
+  }
+  function drawDialog() {
+    if (!dlg.active) return;
+    const x = 6, y = 152, w = W - 12, h = 64;
+    panel(x, y, w, h);
+    if (dlg.speaker) {
+      const sw = tw(dlg.speaker) + 12;
+      panel(x + 4, y - 14, sw, 16, '#3a2a5a');
+      text(dlg.speaker, x + 10, y - 10, '#ffd479');
+    }
+    const line = (dlg.lines[dlg.i] || '').slice(0, Math.floor(dlg.chars));
+    wrap(line, 28).slice(0, 3).forEach((l, i) => text(l, x + 10, y + 12 + i * 12, '#fff8e8'));
+    if (dlg.chars >= (dlg.lines[dlg.i] || '').length && Math.floor(tick / 20) % 2 === 0) {
+      tri(x + w - 18, y + h - 14, '#ffd479');
+    }
+  }
+  function panel(x, y, w, h, inner = '#241a3a') {
+    ctx.fillStyle = '#0c0716'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#fff8e8'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = inner; ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x + 4, y + 4, w - 8, 1);
+  }
+
+  /* ---------------------------------------------------------------- title */
+  const menu = ['NEW GAME', 'CONTINUE', 'OPTIONS'];
+  let menuIdx = 0, titleT = 0, konamiMsg = 0;
+  function updateTitle() {
+    titleT++;
+    if (take('up')) { menuIdx = (menuIdx + 2) % 3; Snd.blip(); }
+    if (take('down')) { menuIdx = (menuIdx + 1) % 3; Snd.blip(); }
+    if (take('a') || take('start')) {
+      Snd.confirm();
+      if (menuIdx === 1) { say('SYSTEM', ['NO SAVE FILE FOUND.', 'IT IS YOUR BIRTHDAY. START OVER.'], () => {}); return; }
+      if (menuIdx === 2) { say('OPTIONS', ['THERE ARE NO OPTIONS.', 'YOU ARE ALREADY PERFECT.'], () => {}); return; }
+      startGame();
+    }
+  }
+  function drawTitle() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, secret ? '#2b1b3a' : '#1b2a6b');
+    g.addColorStop(.55, secret ? '#5c2a5a' : '#5c3a8a');
+    g.addColorStop(1, secret ? '#2a1430' : '#b04a6a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 73 + 19) % W, y = (i * 37 + 11) % 120;
+      if ((Math.floor(titleT / 30) + i) % 7 !== 0) { ctx.fillStyle = '#fff8e8'; ctx.fillRect(x, y, 1, 1); }
+    }
+    ctx.fillStyle = '#ffd479';
+    ctx.beginPath(); ctx.arc(205, 44, 17, 0, 6.3); ctx.fill();
+    ctx.fillStyle = secret ? '#5c2a5a' : '#5c3a8a';
+    ctx.beginPath(); ctx.arc(198, 38, 15, 0, 6.3); ctx.fill();
+
+    ctx.fillStyle = '#241a3a';
+    ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(48, 96); ctx.lineTo(96, 150); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(70, 150); ctx.lineTo(130, 88); ctx.lineTo(190, 150); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(160, 150); ctx.lineTo(220, 104); ctx.lineTo(280, 150); ctx.fill();
+    ctx.fillStyle = '#3a2a5a'; ctx.fillRect(0, 150, W, H - 150);
+    ctx.fillStyle = '#4a3668'; ctx.fillRect(0, 160, W, 2);
+
+    const bob = Math.sin(titleT / 26) * 2;
+    text('MARIA', Math.round((W - tw('MARIA', 3)) / 2), 44 + bob, '#ffd479', 3, '#7a2a4a');
+    text('QUEST', Math.round((W - tw('QUEST', 3)) / 2), 76 + bob, '#fff8e8', 3, '#7a2a4a');
+    ctext('THE CAKE OF DESTINY', 108, '#ffb3c8');
+
+    menu.forEach((m, i) => {
+      const y = 158 + i * 16;
+      const hot = i === menuIdx;
+      text(m, 72, y, hot ? '#ffd479' : '#8a80a8');
+      if (i === 1) text('(EMPTY)', 72 + tw(m) + 8, y, '#5c5478');
+      if (hot) tri(56, y + 1, '#ffd479', 'right');
+    });
+
+    if (Math.floor(titleT / 24) % 2 === 0) ctext('PRESS START', 208, '#fff8e8');
+    if (secret) ctext('1989 MODE', 8, '#7ee0c8');
+
+    // hero standing on the hill
+    ctx.drawImage(IMG.hero_down_1, 24, 120 - bob, 16, 24);
+    ctx.drawImage(IMG.slime, 210, 128, 16, 16);
+  }
+
+  /* ----------------------------------------------------------------- world */
+  let promptTarget = null;
+  function startGame() {
+    state = 'dialog';
+    fade = 1;
+    say('???', ['HEY. YOU MADE IT.', 'BEFORE WE CELEBRATE...', 'THE BIRTHDAY CAKE HAS ESCAPED.'], () => {
+      say('K', ['IT TOOK THE CANDLE, THE SLICE AND THE GIFT.', 'FIND THEM. THEN TALK TO ME.', 'GOOD LUCK. TRY NOT TO DIE.'], () => {
+        state = 'world';
+      });
+    });
+  }
+
+  function updateWorld() {
+    if (dlg.active) { updateDialog(); return; }
+    let dx = 0, dy = 0;
+    if (held.left) dx -= 1;
+    if (held.right) dx += 1;
+    if (held.up) dy -= 1;
+    if (held.down) dy += 1;
+    if (dx && dy) { dx *= 0.707; dy *= 0.707; }
+    player.moving = !!(dx || dy);
+    if (player.moving) {
+      if (Math.abs(dx) > Math.abs(dy)) player.dir = dx < 0 ? 'left' : 'right';
+      else player.dir = dy < 0 ? 'up' : 'down';
+      const sp = 1.4;
+      if (!blockedBox(player.x + dx * sp, player.y + 16)) player.x += dx * sp;
+      if (!blockedBox(player.x, player.y + 16 + dy * sp)) player.y += dy * sp;
+      player.anim += 0.18;
+    } else player.anim = 0;
+
+    promptTarget = null;
+    let best = 26;
+    ITEMS.forEach((it) => {
+      if (got[it.id]) return;
+      const d = Math.hypot(player.x + 8 - it.x, player.y + 16 - it.y);
+      if (d < best) { best = d; promptTarget = it; }
+    });
+    const nd = Math.hypot(player.x + 8 - npc.x, player.y + 16 - npc.y);
+    if (nd < 26) promptTarget = { npc: true };
+
+    if (take('a') && promptTarget) {
+      if (promptTarget.npc) talkNpc();
+      else collect(promptTarget);
+    }
+  }
+
+  function collect(it) {
+    got[it.id] = true;
+    Snd.item();
+    flash = 1;
+    const count = questCount();
+    if (it.joke) {
+      say('ITEM', ['BLACK BAGGY PANTS.', '+10 TO ERRANDS.', 'DO NOT ASK.'], () => {});
+    } else if (count === 3) {
+      say('ITEM', ['GOT THE ' + it.name + '.', 'THAT IS EVERYTHING.', 'K IS WAITING.'], () => {});
+    } else {
+      say('ITEM', ['GOT THE ' + it.name + '!', 'QUEST ITEMS: ' + count + '/3'], () => {});
+    }
+  }
+  const questCount = () => (got.candle ? 1 : 0) + (got.cake ? 1 : 0) + (got.gift ? 1 : 0);
+
+  function talkNpc() {
+    if (questCount() < 3) {
+      const hints = {
+        0: 'THE CANDLE IS BY THE FAR TREES.',
+        1: 'THE SLICE IS BY THE POND. OBVIOUSLY.',
+        2: 'ONE LEFT. CHECK THE CORNERS.'
+      };
+      say('K', ['STILL ' + (3 - questCount()) + ' THING(S) MISSING.', hints[questCount()], 'MOVE.'], () => {});
+    } else {
+      say('K', ['YOU GOT ALL THREE.', 'SO... THE CAKE IS IN THE BACK.', 'AND IT IS ALIVE.'], () => {
+        state = 'battle';
+        beginBattle();
+      });
+    }
+  }
+
+  function drawWorld() {
+    for (let r = 0; r < 14; r++) {
+      for (let c = 0; c < 16; c++) {
+        const ch = MAP[r][c];
+        const x = c * TS, y = r * TS;
+        if (ch === 'G' || ch === 'f' || ch === 'P') {
+          ctx.drawImage(IMG[(c + r) % 2 ? 'tile_grass' : 'tile_grass2'], x, y, TS, TS);
+        }
+        const img = TILEIMG[ch];
+        if (img && IMG[img]) ctx.drawImage(IMG[img], x, y, TS, TS);
+        if (ch === 'W') {
+          const wob = Math.sin((tick + c * 9 + r * 5) / 30) * 1;
+          ctx.globalAlpha = .35; ctx.fillStyle = '#9ecbff';
+          ctx.fillRect(x + 3, y + 5 + wob, 5, 1); ctx.fillRect(x + 9, y + 11 - wob, 5, 1);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    // items
+    ITEMS.forEach((it) => {
+      if (got[it.id]) return;
+      const bob = Math.sin((tick + it.x) / 18) * 2;
+      ctx.fillStyle = 'rgba(0,0,0,.22)';
+      ctx.beginPath(); ctx.ellipse(it.x, it.y + 9, 7, 3, 0, 0, 6.3); ctx.fill();
+      const glint = (Math.sin((tick + it.x * 2) / 26) + 1) / 2;
+      ctx.globalAlpha = .35 + glint * .65;
+      ctx.drawImage(IMG.star, it.x - 2, it.y - 20 + bob * .6, 10, 10);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(IMG[it.img], it.x - 8, it.y - 8 + bob, 16, 16);
+    });
+    // npc + player sorted
+    const sorted = [
+      { y: npc.y + 24, draw: () => ctx.drawImage(IMG.npc, npc.x - 8, npc.y, 16, 24) },
+      { y: player.y + 24, draw: () => {
+        const d = player.dir;
+        const f = player.moving ? (Math.floor(player.anim) % 2) + 1 : 1;
+        const img = IMG['hero_' + d + '_' + f] || IMG.hero_down_1;
+        ctx.drawImage(img, Math.round(player.x), Math.round(player.y), 16, 24);
+      } }
+    ].sort((a, b) => a.y - b.y);
+    sorted.forEach((s) => s.draw());
+
+    // prompt bubble
+    if (promptTarget && !dlg.active) {
+      const px = promptTarget.npc ? npc.x : promptTarget.x;
+      const py = (promptTarget.npc ? npc.y : promptTarget.y) - 24;
+      const bob = Math.sin(tick / 12) * 1;
+      ctx.fillStyle = '#fff8e8'; ctx.fillRect(px - 9, py + bob, 18, 14);
+      ctx.fillStyle = '#241a3a'; ctx.fillRect(px - 7, py + 2 + bob, 14, 10);
+      text('A', px - 3, py + 3 + bob, '#ffd479');
+    }
+
+    // HUD
+    panel(6, 6, 92, 16);
+    text('QUEST ' + questCount() + '/3', 12, 10, '#fff8e8');
+    if (got.pants) { ctx.drawImage(IMG.star, 100, 5, 16, 16); }
+  }
+
+  /* ---------------------------------------------------------------- battle */
+  const battle = {
+    candles: 5, menu: 0, msg: '', msgLines: [], phase: 'intro', timer: 0, mic: false,
+    micLevel: 0, stream: null, analyser: null, buf: null, winT: 0
+  };
+  const options = ['BLOW', 'MIC', 'RUN'];
+  function beginBattle() {
+    battle.candles = 5; battle.menu = 0; battle.phase = 'intro'; battle.timer = 0;
+    battle.msgLines = ['WILD BIRTHDAY CAKE APPEARS!', 'IT HAS FIVE CANDLES.'];
+    Snd.boom();
+    setTimeout(() => { if (state === 'battle') { battle.phase = 'menu'; battle.msgLines = ['WHAT WILL YOU DO?']; } }, 1600);
+  }
+  function battleMsg(a, b) { battle.msgLines = [a].concat(b ? [b] : []); }
+
+  async function startMic() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      Snd.resume();
+      const ac = Snd.ctx;
+      const src = ac.createMediaStreamSource(stream);
+      const an = ac.createAnalyser();
+      an.fftSize = 1024; an.smoothingTimeConstant = .5;
+      src.connect(an);
+      battle.stream = stream; battle.analyser = an; battle.buf = new Float32Array(an.fftSize);
+      battle.mic = true;
+      battleMsg('BLOW INTO THE MIC!', 'OR PRESS B TO GIVE UP.');
+    } catch (e) {
+      battleMsg('MIC DENIED.', 'USE THE BLOW COMMAND INSTEAD.');
+      Snd.bad();
+    }
+  }
+  function stopMic() {
+    battle.mic = false;
+    if (battle.stream) { battle.stream.getTracks().forEach((t) => t.stop()); battle.stream = null; }
+  }
+  function blowOne() {
+    if (battle.candles <= 0) return;
+    battle.candles--;
+    shake = 5; flash = .6; Snd.boom();
+    const idx = battle.candles;
+    burst(160 + (idx - 2) * 16, 96, 16, '#ffd479', 1.2);
+    battleMsg('PFFFT!', battle.candles > 0 ? (battle.candles + ' CANDLE(S) LEFT.') : 'ALL CANDLES OUT.');
+    if (battle.candles === 0) {
+      battle.phase = 'win'; battle.winT = 0;
+      stopMic();
+      Snd.fanfare();
+      setTimeout(() => { if (state === 'battle') { state = 'finale'; finale.t = 0; } }, 1800);
+    }
+  }
+  function updateBattle() {
+    if (dlg.active) { updateDialog(); return; }
+    battle.timer++;
+    if (battle.phase === 'win') return;
+
+    if (battle.mic && battle.analyser) {
+      battle.analyser.getFloatTimeDomainData(battle.buf);
+      let s = 0;
+      for (let i = 0; i < battle.buf.length; i++) s += battle.buf[i] * battle.buf[i];
+      const rms = Math.sqrt(s / battle.buf.length);
+      battle.micLevel = Math.min(1, rms / .2);
+      if (rms > .05 && battle.timer % 20 === 0) blowOne();
+      if (take('b')) { stopMic(); battleMsg('OK, LUNGS REST.', 'CHOOSE AN ACTION.'); }
+      return;
+    }
+
+    if (take('up')) { battle.menu = (battle.menu + 2) % 3; Snd.blip(); }
+    if (take('down')) { battle.menu = (battle.menu + 1) % 3; Snd.blip(); }
+    if (take('a')) {
+      if (battle.menu === 0) { blowOne(); }
+      else if (battle.menu === 1) { startMic(); }
+      else { battleMsg('YOU CANNOT RUN', 'FROM YOUR BIRTHDAY.'); Snd.bad(); }
+    }
+    if (take('b') && battle.mic) { stopMic(); battleMsg('OK, LUNGS REST.', 'CHOOSE AN ACTION.'); }
+  }
+  function drawBattle() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#241436'); g.addColorStop(.6, '#4a1f3e'); g.addColorStop(1, '#7a2a3a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // spotlights
+    ctx.globalAlpha = .18; ctx.fillStyle = '#ffd479';
+    ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(120, 150); ctx.lineTo(20, 150); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(190, 0); ctx.lineTo(240, 150); ctx.lineTo(140, 150); ctx.fill();
+    ctx.globalAlpha = 1;
+    // floor
+    ctx.fillStyle = '#1b1030'; ctx.fillRect(0, 176, W, H - 176);
+    ctx.fillStyle = '#2a1a44'; ctx.fillRect(0, 176, W, 3);
+
+    // cake + candles
+    const cx = 80, cy = 104, s = 3;
+    ctx.drawImage(IMG.cake, cx, cy, 32 * s, 24 * s);
+    for (let i = 0; i < 5; i++) {
+      const x = cx + 26 + i * 16;
+      const lit = i < battle.candles;
+      const top = cy + 4;
+      ctx.fillStyle = '#f7e7c6'; ctx.fillRect(x, top, 3, 12);
+      ctx.fillStyle = '#ff8fb6'; ctx.fillRect(x, top + 3, 3, 2); ctx.fillRect(x, top + 7, 3, 2);
+      ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x + 1, top - 3, 1, 3);
+      if (lit) {
+        const f = IMG[(Math.floor(tick / 8) % 2) ? 'flame_1' : 'flame_2'];
+        const wob = Math.sin((tick + i * 7) / 6) * 1.5;
+        ctx.drawImage(f, x - 6 + wob, top - 22, 16, 16);
+        ctx.globalAlpha = .18; ctx.fillStyle = '#ffd479';
+        ctx.beginPath(); ctx.arc(x + 2, top - 14, 12, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+
+    // enemy plate
+    panel(6, 6, 118, 30);
+    text('BIRTHDAY CAKE', 12, 10, '#ff8fb6');
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i < battle.candles ? '#ffd479' : '#3a2a5a';
+      ctx.fillRect(12 + i * 14, 24, 12, 6);
+    }
+
+    // message window
+    if (battle.msgLines.length) {
+      panel(6, 40, W - 12, 38);
+      battle.msgLines.forEach((l, i) => text(l, 14, 48 + i * 14, '#fff8e8'));
+    }
+
+    // commands
+    if (battle.phase === 'menu' || battle.phase === 'win') {
+      panel(6, 186, W - 12, 32);
+      options.forEach((o, i) => {
+        const x = 18 + i * 78;
+        const hot = i === battle.menu && battle.phase === 'menu';
+        text(o, x, 196, hot ? '#ffd479' : '#8a80a8');
+        if (hot) tri(x - 11, 197, '#ffd479', 'right');
+      });
+    }
+    if (battle.mic) {
+      ctx.fillStyle = '#241a3a'; ctx.fillRect(6, 214, W - 12, 6);
+      ctx.fillStyle = '#7ee0c8'; ctx.fillRect(6, 214, (W - 12) * battle.micLevel, 6);
+      text('MIC', 10, 204, '#7ee0c8');
+    }
+  }
+
+  /* --------------------------------------------------------------- finale */
+  const finale = { t: 0 };
+  const ACH = [
+    'ACHIEVEMENT: STILL ALIVE',
+    'ACHIEVEMENT: CAKE DESTROYER',
+    'ACHIEVEMENT: +10 TO ERRANDS'
+  ];
+  function updateFinale() {
+    finale.t++;
+    if (finale.t % 42 === 0) launchFirework();
+    if (finale.t > 260 && take('start')) { resetAll(); return; }
+    if (finale.t > 60 && take('a')) burst(128, 110, 24, '#ffd479', 1.3);
+  }
+  function drawFinale() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#12123a'); g.addColorStop(.6, '#3a1a4a'); g.addColorStop(1, '#6b2340');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 71 + 13) % W, y = (i * 43 + 7) % 130;
+      if ((Math.floor(finale.t / 20) + i) % 9 !== 0) { ctx.fillStyle = 'rgba(255,248,232,.75)'; ctx.fillRect(x, y, 1, 1); }
+    }
+    ctx.fillStyle = '#1b1030'; ctx.fillRect(0, 190, W, H - 190);
+
+    // fireworks
+    for (const f of fireworks) {
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = f.c;
+      for (const p of f.parts) {
+        ctx.fillRect(Math.round(f.x + p.x), Math.round(f.y + p.y), 2, 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // confetti
+    for (const p of parts) { ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w, p.h); }
+    ctx.globalAlpha = 1;
+
+    const bob = Math.sin(finale.t / 30) * 2;
+    ctext('HAPPY BIRTHDAY', 42 + bob, '#fff8e8', 1, '#7a2a4a');
+    ctext('MARIA', 58 + bob, '#ffd479', 4, '#7a2a4a');
+
+    ctext('YOU MADE IT TO THE END.', 118, '#ffb3c8');
+    ctext('NO FINAL BOSS. ONLY CAKE.', 132, '#8a80a8');
+
+    if (finale.t > 90) {
+      ACH.forEach((a, i) => {
+        if (finale.t > 100 + i * 50) {
+          const y = 152 + i * 14;
+          ctx.globalAlpha = Math.min(1, (finale.t - 100 - i * 50) / 20);
+          text(a, 10, y, '#7ee0c8');
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+    if (finale.t > 260 && Math.floor(finale.t / 26) % 2 === 0) ctext('PRESS START TO REPLAY', 200, '#fff8e8');
+  }
+
+  /* --------------------------------------------------------------- effects */
+  const parts = [], fireworks = [];
+  function burst(x, y, n, color, power = 1) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, v = (1 + Math.random() * 3) * power;
+      parts.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.4,
+        w: 1 + (Math.random() * 2 | 0), h: 2 + (Math.random() * 2 | 0),
+        life: 1, decay: .012 + Math.random() * .012,
+        c: Math.random() < .35 ? '#fff8e8' : (color || ['#ffd479', '#ff8fb6', '#7ee0c8', '#9d8bff'][(Math.random() * 4) | 0])
+      });
+    }
+    if (parts.length > 400) parts.splice(0, parts.length - 400);
+  }
+  function launchFirework() {
+    if (fireworks.length > 6) return;
+    const x = 40 + Math.random() * 176, y = 30 + Math.random() * 60;
+    const c = ['#ffd479', '#ff8fb6', '#7ee0c8', '#9d8bff'][(Math.random() * 4) | 0];
+    const ps = [];
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * 6.283, v = 1 + Math.random() * 2.2;
+      ps.push({ x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v });
+    }
+    fireworks.push({ x, y, c, parts: ps, life: 1 });
+    Snd.tone(880 + Math.random() * 300, .18, 'sine', .03);
+    Snd.noise(.22, .05);
+  }
+  function stepEffects() {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += .08; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      if (p.life <= 0) parts.splice(i, 1);
+    }
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const f = fireworks[i];
+      f.life -= .012;
+      f.parts.forEach((p) => { p.vy += .04; p.x += p.vx; p.y += p.vy; p.vx *= .98; p.vy *= .98; });
+      if (f.life <= 0) fireworks.splice(i, 1);
+    }
+  }
+
+  /* ---------------------------------------------------------------- states */
+  function update() {
+    tick++;
+    if (flash > 0) flash -= .06;
+    if (shake > 0) shake -= .6;
+    stepEffects();
+
+    if (state === 'title') {
+      if (dlg.active) { updateDialog(); return; }
+      updateTitle();
+    } else if (state === 'world') updateWorld();
+    else if (state === 'dialog') { updateDialog(); if (!dlg.active) state = 'world'; }
+    else if (state === 'battle') updateBattle();
+    else if (state === 'finale') updateFinale();
+
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0b0a10'; ctx.fillRect(0, 0, W, H);
+    if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+
+    if (!ready) {
+      ctx.fillStyle = '#0b0a10'; ctx.fillRect(0, 0, W, H);
+      ctext('LOADING', 104, '#7ee0c8');
+      return;
+    }
+    if (state === 'title') drawTitle();
+    else if (state === 'world' || state === 'dialog') drawWorld();
+    else if (state === 'battle') drawBattle();
+    else if (state === 'finale') drawFinale();
+
+    if (flash > 0) { ctx.globalAlpha = Math.min(.6, flash); ctx.fillStyle = '#fff8e8'; ctx.fillRect(-8, -8, W + 16, H + 16); ctx.globalAlpha = 1; }
+    if (dlg.active) drawDialog();
+  }
+
+  function resetAll() {
+    got = { candle: false, cake: false, gift: false, pants: false };
+    player.x = START.x; player.y = START.y; player.dir = 'down';
+    battle.candles = 5; stopMic();
+    parts.length = 0; fireworks.length = 0;
+    state = 'title'; menuIdx = 0; titleT = 0;
+    Snd.startMusic();
+  }
+
+  /* ------------------------------------------------------------------ loop */
+  let last = performance.now(), acc = 0;
+  function frame(t) {
+    acc += Math.min(64, t - last); last = t;
+    while (acc >= 16.6) { update(); acc -= 16.6;  }
+    draw();
+    queue.length = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* sound toggle */
+  const sBtn = document.getElementById('soundBtn');
+  sBtn.addEventListener('click', () => {
+    Snd.resume();
+    const on = Snd.toggle();
+    sBtn.textContent = 'SOUND: ' + (on ? 'ON' : 'OFF');
+    sBtn.setAttribute('aria-pressed', String(on));
+  });
+
+  // dev hook (only with #dev in the URL) — used for automated QA
+  if (location.hash === '#dev') {
+    window.__mq = {
+      player, npc, battle, finale, ITEMS, dlg,
+      get state() { return state; },
+      set state(v) { state = v; },
+      get got() { return got; },
+      collect, talkNpc, beginBattle, startGame, resetAll, say
+    };
+  }
+
+  // first gesture starts the music
+  const kick = () => { Snd.resume(); Snd.startMusic(); window.removeEventListener('pointerdown', kick); window.removeEventListener('keydown', kick); };
+  window.addEventListener('pointerdown', kick, { once: true });
+  window.addEventListener('keydown', kick, { once: true });
+})();
+</script>
+</body>
+</html>
