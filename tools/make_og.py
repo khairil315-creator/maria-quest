@@ -41,7 +41,7 @@ for y in range(0, H, 4):
     d.line([(0, y), (W, y)], fill=(0, 0, 0, 26))
 
 # screenshot panel (title canvas, 2x)
-shot = Image.open("/home/ubuntu/maria-quest/shots/live_title_fixed.png").convert("RGB")
+shot = Image.open("/home/ubuntu/maria-quest/shots/title_v2.png").convert("RGB")
 shot = shot.resize((512, 448), Image.NEAREST)
 px, py = 68, 92
 # bezel
