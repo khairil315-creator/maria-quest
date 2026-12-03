@@ -15,7 +15,7 @@ def text(d, s, x, y, scale, color):
         g = GLYPHS[ord(ch) - 32] if 32 <= ord(ch) < 127 else GLYPHS[31]
         for row in range(8):
             for col in range(8):
-                if g[row] & (128 >> col):
+                if g[row] & (1 << col):
                     d.rectangle([x + (i * 8 + col) * scale, y + row * scale,
                                  x + (i * 8 + col + 1) * scale - 1, y + (row + 1) * scale - 1], fill=color)
 

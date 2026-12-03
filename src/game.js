@@ -34,7 +34,7 @@
       for (let row = 0; row < 8; row++) {
         const bits = FONT[ch * 8 + row] || 0;
         for (let col = 0; col < 8; col++) {
-          if (bits & (128 >> col)) g.fillRect(ch * 8 + col, row, 1, 1);
+          if (bits & (1 << col)) g.fillRect(ch * 8 + col, row, 1, 1);
         }
       }
     }
