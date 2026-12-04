@@ -10,6 +10,15 @@
   const ctx = cv.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
+  /* --------------------------------------------------------------- language */
+  // BM is the default; the choice persists in localStorage.
+  let lang = 'bm';
+  try {
+    const saved = localStorage.getItem('mq-lang');
+    if (saved === 'en' || saved === 'bm') lang = saved;
+  } catch (e) {}
+  const L = (en, bm) => (lang === 'bm' ? bm : en);
+
   /* ---------------------------------------------------------------- assets */
   const IMG = {};
   let loaded = 0, total = 0, ready = false;
@@ -202,6 +211,7 @@
     z: 'a', x: 'b', Enter: 'start', ' ': 'a', Shift: 'b'
   };
   addEventListener('keydown', (e) => {
+    if (e.key === 'l' || e.key === 'L') { toggleLang(); return; }
     const b = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
     if (b) { e.preventDefault(); btnDown(b); konami(e.key); Snd.resume(); }
   });
@@ -291,10 +301,10 @@
   const npc = { x: 6 * TS, y: 9 * TS };
   const slime = { x: 12 * TS, y: 6 * TS };
   const ITEMS = [
-    { id: 'candle', x: 13 * TS + 8, y: 3 * TS + 8, img: 'dl_candle', name: 'CANDLE' },
-    { id: 'cake', x: 2 * TS + 8, y: 10 * TS + 8, img: 'dl_cake_slice', name: 'CAKE SLICE' },
-    { id: 'gift', x: 9 * TS + 8, y: 11 * TS + 8, img: 'dl_gift', name: 'GIFT' },
-    { id: 'pants', x: 14 * TS + 8, y: 12 * TS + 8, img: 'dl_pants', name: 'SELUAR KUNIN', joke: true }
+    { id: 'candle', x: 13 * TS + 8, y: 3 * TS + 8, img: 'dl_candle', name: { en: 'CANDLE', bm: 'LILIN' } },
+    { id: 'cake', x: 2 * TS + 8, y: 10 * TS + 8, img: 'dl_cake_slice', name: { en: 'CAKE SLICE', bm: 'SEPOTONG KEK' } },
+    { id: 'gift', x: 9 * TS + 8, y: 11 * TS + 8, img: 'dl_gift', name: { en: 'GIFT', bm: 'HADIAH' } },
+    { id: 'pants', x: 14 * TS + 8, y: 12 * TS + 8, img: 'dl_pants', name: { en: 'SELUAR KUNIN', bm: 'SELUAR KUNING' }, joke: true }
   ];
   let got = { candle: false, cake: false, gift: false, pants: false };
   let state = 'title', tick = 0, flash = 0, shake = 0;
@@ -333,24 +343,28 @@
     const shown = (dlg.lines[dlg.i] || '').slice(0, Math.floor(dlg.chars));
     wrap(shown, 28).slice(0, 3).forEach((l, i) => text(l, x + 10, y + 12 + i * 12));
     if (dlg.chars >= (dlg.lines[dlg.i] || '').length && Math.floor(tick / 20) % 2 === 0) {
-      promptTag(x + w - (tw('PRESS') + 29) - 6, y - 22, 'PRESS');
+      promptTag(x + w - (tw(L('PRESS', 'TEKAN')) + 29) - 6, y - 22, L('PRESS', 'TEKAN'));
     }
   }
 
   /* ----------------------------------------------------------------- title */
-  const MENU = ['NEW GAME', 'CONTINUE', 'OPTIONS', 'CREDITS'];
+  const MENU = {
+    en: ['NEW GAME', 'CONTINUE', 'OPTIONS', 'CREDITS'],
+    bm: ['MULA PERMAINAN', 'SAMBUNG', 'PILIHAN', 'KREDIT']
+  };
   let menuIdx = 0, titleT = 0;
   function updateTitle() {
     titleT++;
-    if (take('up')) { menuIdx = (menuIdx + MENU.length - 1) % MENU.length; Snd.blip(); }
-    if (take('down')) { menuIdx = (menuIdx + 1) % MENU.length; Snd.blip(); }
+    const items = MENU[lang];
+    if (take('up')) { menuIdx = (menuIdx + items.length - 1) % items.length; Snd.blip(); }
+    if (take('down')) { menuIdx = (menuIdx + 1) % items.length; Snd.blip(); }
     if (take('a') || take('start')) {
       Snd.confirm();
-      if (menuIdx === 1) return say('SYSTEM', ['NO SAVE FILE FOUND.', 'IT IS YOUR BIRTHDAY.', 'START A NEW GAME.']);
-      if (menuIdx === 2) return say('OPTIONS', ['THERE ARE NO OPTIONS.', 'YOU ARE ALREADY PERFECT.']);
+      if (menuIdx === 1) return say(L('SYSTEM', 'SISTEM'), [L('NO SAVE FILE FOUND.', 'TIADA FAIL SIMPANAN.'), L('IT IS YOUR BIRTHDAY.', 'INI HARI JADI AWAK.'), L('START A NEW GAME.', 'MULA PERMAINAN BARU.')]);
+      if (menuIdx === 2) return say(L('OPTIONS', 'PILIHAN'), [L('THERE ARE NO OPTIONS.', 'TIADA PILIHAN.'), L('YOU ARE ALREADY PERFECT.', 'AWAK SUDAH SEMPURNA.')]);
       if (menuIdx === 3) {
-        return say('CREDITS', ['ART: DAWNLIKE 16X16 BY', 'DRAGONDEPLATINO & DAWNBRINGER', '(CC-BY 4.0)'], () => {
-          say('CREDITS', ['TERRAIN + HOUSE TILES', 'DRAWN FOR THIS GAME.', 'CODE, SOUND, CAKE: K.']);
+        return say(L('CREDITS', 'KREDIT'), [L('ART: DAWNLIKE 16X16 BY', 'SENI: DAWNLIKE 16X16 OLEH'), 'DRAGONDEPLATINO & DAWNBRINGER', '(CC-BY 4.0)'], () => {
+          say(L('CREDITS', 'KREDIT'), [L('TERRAIN + HOUSE TILES', 'JUBIN TANAH + RUMAH'), L('DRAWN FOR THIS GAME.', 'DILUKIS UNTUK PERMAINAN INI.'), L('CODE, SOUND, CAKE: K.', 'KOD, BUNYI, KEK: K.')]);
         });
       }
       startGame();
@@ -382,17 +396,17 @@
     const bob = Math.sin(titleT / 26) * 1.5;
     ctext('MARIA', 68 + bob, '#dad45e', 3, '#442434');
     ctext('QUEST', 94 + bob, '#deeed6', 3, '#442434');
-    ctext('THE CAKE OF DESTINY', 122, '#d2aa99');
+    ctext(L('THE CAKE OF DESTINY', 'KEK TAKDIR'), 122, '#d2aa99');
 
-    MENU.forEach((m, i) => {
+    MENU[lang].forEach((m, i) => {
       const y = 140 + i * 14;
       const hot = i === menuIdx;
       text(m, 88, y, hot ? '#dad45e' : '#94b3c9');
-      if (i === 1) text('(EMPTY)', 88 + tw(m) + 8, y, '#566c86');
+      if (i === 1) text(L('(EMPTY)', '(KOSONG)'), 88 + tw(m) + 8, y, '#566c86');
       if (hot) btnIcon(79, y + 4, 'A');
     });
-    if (Math.floor(titleT / 24) % 2 === 0) ctext('PRESS START', 202, '#deeed6');
-    if (secret) text('1989 MODE', 4, 4, '#63c74d');
+    if (Math.floor(titleT / 24) % 2 === 0) ctext(L('PRESS START', 'TEKAN START'), 202, '#deeed6');
+    if (secret) text(L('1989 MODE', 'MOD 1989'), 4, 4, '#63c74d');
 
     const hf = IMG['dl_hero_down_' + (Math.floor(titleT / 24) % 2 + 1)];
     if (hf) ctx.drawImage(hf, 30, 132);
@@ -401,8 +415,8 @@
 
   function startGame() {
     state = 'dialog';
-    say('???', ['HEY. YOU MADE IT.', 'BEFORE WE CELEBRATE...', 'THE BIRTHDAY CAKE HAS ESCAPED.'], () => {
-      say('K', ['IT TOOK THE CANDLE, THE SLICE', 'AND THE GIFT.', 'FIND THEM, THEN TALK TO ME.'], () => { state = 'world'; });
+    say('???', [L('GOOD. YOU MADE IT.', 'SYUKUR. AWAK SAMPAI.'), L('BEFORE WE SING...', 'SEBELUM KITA MENYANYI...'), L('THE BIRTHDAY CAKE HAS ABSCONDED.', 'KEK HARI JADI TELAH MELARIKAN DIRI.')], () => {
+      say('K', [L('IT TOOK THE CANDLE, THE SLICE', 'IA BAWA LILIN, SEPOTONG KEK'), L('AND THE GIFT. POSSIBLY YOUR DIGNITY.', 'DAN HADIAH. MUNGKIN JUGA MARUAH.'), L('FIND THEM, THEN TALK TO ME.', 'CARIKAN SEMUA, LEPAS ITU JUMPA SAYA.')], () => { state = 'world'; });
     });
   }
 
@@ -451,21 +465,27 @@
     got[it.id] = true; Snd.item(); flash = .8;
     burst(it.x, it.y, 18);
     const n = questCount();
-    if (it.joke) say('ITEM', ['SELUAR KUNIN.', '+10 TO ERRANDS.', 'YOU KNOW EXACTLY WHAT THIS IS.']);
-    else if (n === 3) say('ITEM', ['GOT THE ' + it.name + '.', 'THAT IS ALL THREE.', 'K IS WAITING.']);
-    else say('ITEM', ['GOT THE ' + it.name + '!', 'QUEST ITEMS: ' + n + '/3']);
+    const nm = it.name[lang];
+    const QUIP = {
+      candle: L('IT IS STILL WARM.', 'IA MASIH HANGAT.'),
+      cake: L('PLEASE DO NOT EAT IT YET.', 'SILA JANGAN MAKAN DULU.'),
+      gift: L('DO NOT SHAKE THE BOX.', 'JANGAN GONCANG KOTAK ITU.')
+    };
+    if (it.joke) say(L('ITEM', 'BARANG'), [L('SELUAR KUNIN.', 'SELUAR KUNING.'), L('+10 TO ERRANDS.', '+10 UNTUK URUSAN.'), L('YOU KNOW EXACTLY WHAT THIS IS.', 'AWAK TAHU INI APA.')]);
+    else if (n === 3) say(L('ITEM', 'BARANG'), [L('GOT THE ' + nm + '.', 'DAPAT ' + nm + '.'), L('THAT IS ALL THREE.', 'ITULAH KETIGA-TIGANYA.'), L('K IS WAITING. HE HAS BEEN WAITING.', 'K SEDANG MENUNGGU. LAMA SUDAH.')]);
+    else say(L('ITEM', 'BARANG'), [L('GOT THE ' + nm + '!', 'DAPAT ' + nm + '!'), L('QUEST ITEMS: ' + n + '/3', 'BARANG MISI: ' + n + '/3'), QUIP[it.id]]);
   }
   function talkNpc() {
     if (questCount() < 3) {
       const HINTS = {
-        candle: 'THE CANDLE IS NORTH-EAST.',
-        cake: 'THE SLICE IS WEST, BY THE POND.',
-        gift: 'THE GIFT IS SOUTH OF THE POND.'
+        candle: L('THE CANDLE IS NORTH-EAST.', 'LILIN DI TIMUR LAUT.'),
+        cake: L('THE SLICE IS WEST, BY THE POND.', 'KEK DI BARAT, DEKAT KOLAM.'),
+        gift: L('THE GIFT IS SOUTH OF THE POND.', 'HADIAH DI SELATAN KOLAM.')
       };
       const missing = ITEMS.find((it) => !it.joke && !got[it.id]);
-      say('K', [(3 - questCount()) + ' THING(S) STILL MISSING.', HINTS[missing.id], 'MOVE.']);
+      say('K', [L((3 - questCount()) + ' THING(S) STILL MISSING.', 'MASIH KURANG ' + (3 - questCount()) + ' BARANG.'), HINTS[missing.id], L('MOVE.', 'GERAK.')]);
     } else {
-      say('K', ['YOU GOT ALL THREE.', 'THE CAKE IS IN THE BACK.', 'AND IT IS ALIVE.'], () => { state = 'battle'; beginBattle(); });
+      say('K', [L('YOU GOT ALL THREE.', 'AWAK DAPAT SEMUA.'), L('THE CAKE IS IN THE BACK.', 'KEK ITU DI BELAKANG.'), L('AND IT IS ALIVE.', 'DAN IA MASIH HIDUP.')], () => { state = 'battle'; beginBattle(); });
     }
   }
 
@@ -550,24 +570,24 @@
     if (promptTarget && !dlg.active) {
       const px = promptTarget.npc ? npc.x + 8 : promptTarget.x;
       const py = (promptTarget.npc ? npc.y : promptTarget.y) - 22 + Math.sin(tick / 12);
-      promptTag(px - (tw('PRESS') + 29) / 2, py - 18, 'PRESS');
+      promptTag(px - (tw(L('PRESS', 'TEKAN')) + 29) / 2, py - 18, L('PRESS', 'TEKAN'));
     }
 
     panel(6, 6, 96, 16);
-    text('QUEST ' + questCount() + '/3', 12, 10);
+    text(L('QUEST ', 'MISI ') + questCount() + '/3', 12, 10);
     if (got.pants && IMG.dl_pants) ctx.drawImage(IMG.dl_pants, 106, 6);
   }
 
   /* ---------------------------------------------------------------- battle */
   const battle = { candles: 5, menu: 0, phase: 'intro', timer: 0, msgLines: [], mic: false, micLevel: 0, stream: null, analyser: null, buf: null, smoke: [], boom: 0 };
-  const OPTIONS = ['BLOW', 'MIC', 'RUN'];
+  const OPTIONS = { en: ['BLOW', 'MIC', 'RUN'], bm: ['TIUP', 'MIK', 'LARI'] };
   function beginBattle() {
     battle.candles = 5; battle.menu = 0; battle.phase = 'intro'; battle.timer = 0;
     battle.smoke = []; battle.boom = 0;
-    battle.msgLines = ['WILD BIRTHDAY CAKE APPEARS!', 'IT HAS FIVE CANDLES.'];
+    battle.msgLines = [L('WILD BIRTHDAY CAKE APPEARS!', 'KEK HARI JADI LIAR MUNCUL!'), L('FIVE CANDLES. ONE GRUDGE.', 'LIMA LILIN. DAN SATU DENDAM.')];
     Snd.boom();
     setTimeout(() => {
-      if (state === 'battle' && battle.phase === 'intro') { battle.phase = 'menu'; battle.msgLines = ['WHAT WILL YOU DO?']; }
+      if (state === 'battle' && battle.phase === 'intro') { battle.phase = 'menu'; battle.msgLines = [L('WHAT WILL YOU DO?', 'APA TINDAKAN AWAK?')]; }
     }, 1700);
   }
   function blowOne() {
@@ -577,7 +597,7 @@
     shake = 5; flash = .5; Snd.boom();
     battle.smoke.push({ x: 106 + idx * 10, y: 100, t: 0 });
     burst(110 + idx * 10, 104, 14);
-    battle.msgLines = ['PFFFT!', battle.candles > 0 ? battle.candles + ' CANDLE(S) LEFT.' : 'ALL CANDLES OUT.'];
+    battle.msgLines = [L('PFFFT!', 'PFFFT!'), battle.candles > 0 ? L(battle.candles + ' CANDLE(S) LEFT.', 'TINGGAL ' + battle.candles + ' LILIN.') : L('ALL CANDLES OUT.', 'SEMUA LILIN PADAM.')];
     if (battle.candles === 0) {
       battle.phase = 'win'; battle.boom = 1;
       stopMic(); Snd.fanfare();
@@ -594,9 +614,9 @@
       src.connect(an);
       battle.stream = stream; battle.analyser = an; battle.buf = new Float32Array(an.fftSize);
       battle.mic = true;
-      battle.msgLines = ['BLOW INTO THE MIC!', 'PRESS B TO STOP.'];
+      battle.msgLines = [L('BLOW INTO THE MIC!', 'TIUP KE DALAM MIK!'), L('PRESS B TO STOP.', 'TEKAN B UNTUK HENTI.')];
     } catch (e) {
-      battle.msgLines = ['MIC DENIED.', 'USE THE BLOW COMMAND.'];
+      battle.msgLines = [L('MIC DENIED.', 'MIK DITOLAK.'), L('USE THE BLOW COMMAND.', 'GUNAKAN ARAHAN TIUP.')];
       Snd.bad();
     }
   }
@@ -618,7 +638,7 @@
       const rms = Math.sqrt(s / battle.buf.length);
       battle.micLevel = Math.min(1, rms / .2);
       if (rms > .05 && battle.timer % 18 === 0) blowOne();
-      if (take('b')) { stopMic(); battle.msgLines = ['LUNGS RESTED.', 'CHOOSE AN ACTION.']; }
+      if (take('b')) { stopMic(); battle.msgLines = [L('LUNGS RESTED.', 'PARU-PARU REHAT.'), L('CHOOSE AN ACTION.', 'PILIH TINDAKAN.')]; }
       return;
     }
     if (take('up')) { battle.menu = (battle.menu + 2) % 3; Snd.blip(); }
@@ -626,7 +646,7 @@
     if (take('a')) {
       if (battle.menu === 0) blowOne();
       else if (battle.menu === 1) startMic();
-      else { battle.msgLines = ['YOU CANNOT RUN FROM', 'YOUR BIRTHDAY.']; Snd.bad(); }
+      else { battle.msgLines = [L('YOU CANNOT RUN FROM', 'AWAK TIDAK BOLEH LARI'), L('YOUR BIRTHDAY.', 'DARIPADA HARI JADI.')]; Snd.bad(); }
     }
   }
   function drawBattle() {
@@ -672,7 +692,7 @@
     }
 
     panel(6, 6, 126, 30);
-    text('BIRTHDAY CAKE', 12, 10, '#d2aa99');
+    text(L('BIRTHDAY CAKE', 'KEK HARI JADI'), 12, 10, '#d2aa99');
     for (let i = 0; i < 5; i++) {
       ctx.fillStyle = i < battle.candles ? '#dad45e' : '#140c1c';
       ctx.fillRect(12 + i * 15, 24, 13, 6);
@@ -682,7 +702,7 @@
       battle.msgLines.forEach((l, i) => text(l, 14, 48 + i * 14));
     }
     panel(6, 186, W - 12, 32);
-    OPTIONS.forEach((o, i) => {
+    OPTIONS[lang].forEach((o, i) => {
       const x = 20 + i * 76;
       const hot = i === battle.menu && battle.phase === 'menu';
       text(o, x, 196, hot ? '#dad45e' : '#94b3c9');
@@ -691,13 +711,16 @@
     if (battle.mic) {
       ctx.fillStyle = '#140c1c'; ctx.fillRect(6, 214, W - 12, 6);
       ctx.fillStyle = '#6dc2ca'; ctx.fillRect(6, 214, (W - 12) * battle.micLevel, 6);
-      text('MIC', 10, 204, '#6dc2ca');
+      text(L('MIC', 'MIK'), 10, 204, '#6dc2ca');
     }
   }
 
   /* ---------------------------------------------------------------- finale */
   const finale = { t: 0 };
-  const ACH = ['ACHIEVEMENT: STILL ALIVE', 'ACHIEVEMENT: CAKE DESTROYER', 'ACHIEVEMENT: SELUAR KUNIN'];
+  const ACH = {
+    en: ['ACHIEVEMENT: STILL ALIVE', 'ACHIEVEMENT: CAKE DESTROYER', 'ACHIEVEMENT: SELUAR KUNIN'],
+    bm: ['PENCAPAIAN: MASIH HIDUP', 'PENCAPAIAN: PEMUSNAH KEK', 'PENCAPAIAN: SELUAR KUNING']
+  };
   function updateFinale() {
     finale.t++;
     if (finale.t % 40 === 0) launchFirework();
@@ -725,18 +748,18 @@
 
     portrait(104, 8);
     const bob = Math.sin(finale.t / 30) * 1.5;
-    ctext('HAPPY BIRTHDAY', 66 + bob, '#deeed6', 1, '#442434');
+    ctext(L('HAPPY BIRTHDAY', 'SELAMAT HARI JADI'), 66 + bob, '#deeed6', 1, '#442434');
     ctext('MARIA', 80 + bob, '#dad45e', 3, '#442434');
-    ctext('YOU MADE IT TO THE END.', 116, '#d2aa99');
-    ctext('NO FINAL BOSS. ONLY CAKE.', 128, '#94b3c9');
-    ACH.forEach((a, i) => {
+    ctext(L('YOU MADE IT TO THE END.', 'AWAK BERJAYA SAMPAI KE AKHIR.'), 116, '#d2aa99');
+    ctext(L('NO FINAL BOSS. ONLY CAKE.', 'TIADA BOS AKHIR. HANYA KEK.'), 128, '#94b3c9');
+    ACH[lang].forEach((a, i) => {
       if (finale.t > 90 + i * 45) {
         ctx.globalAlpha = Math.min(1, (finale.t - 90 - i * 45) / 20);
         text(a, 12, 150 + i * 13, '#6dc2ca');
         ctx.globalAlpha = 1;
       }
     });
-    if (finale.t > 240 && Math.floor(finale.t / 26) % 2 === 0) ctext('PRESS START TO REPLAY', 198, '#deeed6');
+    if (finale.t > 240 && Math.floor(finale.t / 26) % 2 === 0) ctext(L('PRESS START TO REPLAY', 'TEKAN START UNTUK ULANG'), 198, '#deeed6');
     text('K-01', 226, 214, '#566c86');
   }
 
@@ -797,7 +820,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#140c1c'; ctx.fillRect(0, 0, W, H);
     if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
-    if (!ready) { ctext('LOADING', 104, '#6dc2ca'); return; }
+    if (!ready) { ctext(L('LOADING', 'MEMUATKAN'), 104, '#6dc2ca'); return; }
     if (state === 'title') drawTitle();
     else if (state === 'world' || state === 'dialog') { drawWorld(); if (dlg.active) drawDialog(); }
     else if (state === 'battle') drawBattle();
@@ -826,12 +849,30 @@
   requestAnimationFrame(frame);
 
   const sBtn = document.getElementById('soundBtn');
+  const langBtn = document.getElementById('langBtn');
+  const hintEl = document.getElementById('controlsHint');
+  const captionEl = document.getElementById('captionText');
+  const soundLabel = (on) => L(on ? 'SOUND: ON' : 'SOUND: OFF', on ? 'BUNYI: HIDUP' : 'BUNYI: MATI');
+  function applyLangDom() {
+    document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+    if (langBtn) langBtn.textContent = lang === 'bm' ? 'BAHASA: BM' : 'LANGUAGE: EN';
+    if (sBtn) sBtn.textContent = soundLabel(Snd.on);
+    if (hintEl) hintEl.textContent = L('ARROWS MOVE · Z TALK · X BACK · ENTER START', 'ANAK PANAH GERAK · Z CAKAP · X KEMBALI · ENTER MULA');
+    if (captionEl) captionEl.textContent = L('CARTRIDGE LOADED · PRESS START', 'KARTRIJ DIMUATKAN · TEKAN START');
+  }
+  function toggleLang() {
+    lang = lang === 'bm' ? 'en' : 'bm';
+    try { localStorage.setItem('mq-lang', lang); } catch (e) {}
+    applyLangDom();
+  }
   sBtn.addEventListener('click', () => {
     Snd.resume();
     const on = Snd.toggle();
-    sBtn.textContent = 'SOUND: ' + (on ? 'ON' : 'OFF');
+    sBtn.textContent = soundLabel(on);
     sBtn.setAttribute('aria-pressed', String(on));
   });
+  if (langBtn) langBtn.addEventListener('click', () => { toggleLang(); Snd.resume(); });
+  applyLangDom();
   const kick = () => { Snd.resume(); Snd.startMusic(); };
   window.addEventListener('pointerdown', kick, { once: true });
   window.addEventListener('keydown', kick, { once: true });

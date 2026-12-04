@@ -11,6 +11,7 @@ Open `index.html`, or the hosted copy.
 - Z / Space: confirm (A)
 - X: back (B)
 - Enter: start
+- L: switch language (Malay default / English); the choice is remembered
 - Touch: swipe the screen to move, tap to confirm; or use the on-screen pad
 - Secret: the Konami code on the title screen
 
