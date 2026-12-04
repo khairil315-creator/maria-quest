@@ -459,6 +459,31 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
     if (dir === 'down') { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6, y); ctx.lineTo(x + 3, y + 4); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 4, y + 3); ctx.lineTo(x, y + 6); ctx.fill(); }
   }
+  // Round face button matching the on-screen pad (A = red, B = amber, X = blue, Y = green)
+  const BTN_COL = {
+    a: ['#ff8f8f', '#c23a3a'], b: ['#ffe08a', '#d9a02f'],
+    x: ['#7ea6ff', '#3d68d8'], y: ['#8fe08a', '#3f9e4a']
+  };
+  function btnIcon(cx, cy, letter = 'A') {
+    const c = BTN_COL[letter.toLowerCase()] || BTN_COL.a;
+    ctx.fillStyle = '#140c1c';
+    ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, 6.3); ctx.fill();
+    ctx.fillStyle = c[1];
+    ctx.beginPath(); ctx.arc(cx, cy, 6.2, 0, 6.3); ctx.fill();
+    ctx.fillStyle = c[0];
+    ctx.beginPath(); ctx.arc(cx, cy - .8, 4.6, 0, 6.3); ctx.fill();
+    text(letter, Math.round(cx - 4), Math.round(cy - 4), letter.toLowerCase() === 'b' ? '#4a3408' : '#fff8ee');
+  }
+  // "PRESS Ⓐ" tag: dark dialog-style box with the physical button drawn in its pad colour
+  function promptTag(x, y, label = 'PRESS', letter = 'A') {
+    const w = tw(label) + 29, h = 18;
+    x = Math.max(2, Math.min(W - w - 2, Math.round(x)));
+    y = Math.max(2, Math.min(H - h - 2, Math.round(y)));
+    panel(x, y, w, h);
+    text(label, x + 6, y + 5, '#deeed6');
+    btnIcon(x + 6 + tw(label) + 10, y + 9, letter);
+    return { x, y, w, h };
+  }
   function wrap(str, cols) {
     const out = []; let line = '';
     str.split(' ').forEach((w) => {
@@ -662,7 +687,7 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
   const ITEMS = [
     { id: 'candle', x: 13 * TS + 8, y: 3 * TS + 8, img: 'dl_candle', name: 'CANDLE' },
     { id: 'cake', x: 2 * TS + 8, y: 10 * TS + 8, img: 'dl_cake_slice', name: 'CAKE SLICE' },
-    { id: 'gift', x: 8 * TS + 8, y: 12 * TS + 8, img: 'dl_gift', name: 'GIFT' },
+    { id: 'gift', x: 9 * TS + 8, y: 11 * TS + 8, img: 'dl_gift', name: 'GIFT' },
     { id: 'pants', x: 14 * TS + 8, y: 12 * TS + 8, img: 'dl_pants', name: 'SELUAR KUNIN', joke: true }
   ];
   let got = { candle: false, cake: false, gift: false, pants: false };
@@ -701,7 +726,9 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
     }
     const shown = (dlg.lines[dlg.i] || '').slice(0, Math.floor(dlg.chars));
     wrap(shown, 28).slice(0, 3).forEach((l, i) => text(l, x + 10, y + 12 + i * 12));
-    if (dlg.chars >= (dlg.lines[dlg.i] || '').length && Math.floor(tick / 20) % 2 === 0) tri(x + w - 18, y + h - 14, '#dad45e');
+    if (dlg.chars >= (dlg.lines[dlg.i] || '').length && Math.floor(tick / 20) % 2 === 0) {
+      promptTag(x + w - (tw('PRESS') + 29) - 6, y - 22, 'PRESS');
+    }
   }
 
   /* ----------------------------------------------------------------- title */
@@ -756,7 +783,7 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
       const hot = i === menuIdx;
       text(m, 88, y, hot ? '#dad45e' : '#94b3c9');
       if (i === 1) text('(EMPTY)', 88 + tw(m) + 8, y, '#566c86');
-      if (hot) tri(74, y + 1, '#dad45e', 'right');
+      if (hot) btnIcon(79, y + 4, 'A');
     });
     if (Math.floor(titleT / 24) % 2 === 0) ctext('PRESS START', 202, '#deeed6');
     if (secret) text('1989 MODE', 4, 4, '#63c74d');
@@ -824,8 +851,13 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
   }
   function talkNpc() {
     if (questCount() < 3) {
-      const hint = ['THE CANDLE IS NORTH-EAST.', 'THE SLICE IS WEST, BY THE POND.', 'ONE LEFT. CHECK THE TREES.'][questCount()];
-      say('K', [(3 - questCount()) + ' THING(S) STILL MISSING.', hint, 'MOVE.']);
+      const HINTS = {
+        candle: 'THE CANDLE IS NORTH-EAST.',
+        cake: 'THE SLICE IS WEST, BY THE POND.',
+        gift: 'THE GIFT IS SOUTH OF THE POND.'
+      };
+      const missing = ITEMS.find((it) => !it.joke && !got[it.id]);
+      say('K', [(3 - questCount()) + ' THING(S) STILL MISSING.', HINTS[missing.id], 'MOVE.']);
     } else {
       say('K', ['YOU GOT ALL THREE.', 'THE CAKE IS IN THE BACK.', 'AND IT IS ALIVE.'], () => { state = 'battle'; beginBattle(); });
     }
@@ -912,9 +944,7 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
     if (promptTarget && !dlg.active) {
       const px = promptTarget.npc ? npc.x + 8 : promptTarget.x;
       const py = (promptTarget.npc ? npc.y : promptTarget.y) - 22 + Math.sin(tick / 12);
-      ctx.fillStyle = '#140c1c'; ctx.fillRect(px - 8, py - 1, 17, 15);
-      ctx.fillStyle = '#deeed6'; ctx.fillRect(px - 7, py, 15, 13);
-      text('A', px - 3, py + 3, '#d04648');
+      promptTag(px - (tw('PRESS') + 29) / 2, py - 18, 'PRESS');
     }
 
     panel(6, 6, 96, 16);
@@ -1050,7 +1080,7 @@ const FONT_DATA = "0000000000000000183c3c1818001800363600000000000036367f367f363
       const x = 20 + i * 76;
       const hot = i === battle.menu && battle.phase === 'menu';
       text(o, x, 196, hot ? '#dad45e' : '#94b3c9');
-      if (hot) tri(x - 11, 197, '#dad45e', 'right');
+      if (hot) btnIcon(x - 9, 200, 'A');
     });
     if (battle.mic) {
       ctx.fillStyle = '#140c1c'; ctx.fillRect(6, 214, W - 12, 6);
